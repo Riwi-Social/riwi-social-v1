@@ -1,14 +1,111 @@
 @import "tailwindcss";
 
-@theme {
-  --color-riwi-primary: #6b5cff;
-  --color-riwi-primary-hover: #5746e8;
-  --color-riwi-dark: #181e4b;
-  --color-riwi-accent: #5acca4;
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* Riwi Brand */
+  --brand-primary: #6b5cff;
+  --brand-primary-hover: #5746e8;
+  --brand-primary-soft: #f3f1ff;
+  --brand-navy: #181e4b;
+  --brand-accent: #5acca4;
+
+  /* Surfaces */
+  --surface-app: #f8f9fc;
+  --surface-card: #ffffff;
+  --surface-muted: #f1f3f9;
+  --surface-elevated: #ffffff;
+
+  /* Borders */
+  --border-subtle: #e6e8f0;
+  --border-strong: #cbd2e1;
+
+  /* Text */
+  --text-primary: #181e4b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Semantic Status */
+  --status-success: #059669;
+  --status-success-soft: #ecfdf5;
+  --status-warning: #d97706;
+  --status-warning-soft: #fffbeb;
+  --status-danger: #dc2626;
+  --status-danger-soft: #fef2f2;
+  --status-info: #2563eb;
+  --status-info-soft: #eff6ff;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Riwi Brand */
+  --brand-primary: #7c6fff;
+  --brand-primary-hover: #6b5cff;
+  --brand-primary-soft: rgb(124 111 255 / 0.16);
+  --brand-navy: #ffffff;
+  --brand-accent: #5acca4;
+
+  /* Surfaces */
+  --surface-app: #0b0e17;
+  --surface-card: #131826;
+  --surface-muted: #1b2236;
+  --surface-elevated: #1a2135;
+
+  /* Borders */
+  --border-subtle: #252d45;
+  --border-strong: #354061;
+
+  /* Text */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Semantic Status */
+  --status-success: #34d399;
+  --status-success-soft: rgb(16 185 129 / 0.16);
+  --status-warning: #fbbf24;
+  --status-warning-soft: rgb(245 158 11 / 0.16);
+  --status-danger: #f87171;
+  --status-danger-soft: rgb(239 68 68 / 0.16);
+  --status-info: #60a5fa;
+  --status-info-soft: rgb(59 130 246 / 0.16);
+}
+
+@theme inline {
+  --color-riwi-primary: var(--brand-primary);
+  --color-riwi-primary-hover: var(--brand-primary-hover);
+  --color-riwi-soft: var(--brand-primary-soft);
+  --color-riwi-dark: var(--brand-navy);
+  --color-riwi-accent: var(--brand-accent);
+
+  --color-app: var(--surface-app);
+  --color-surface: var(--surface-card);
+  --color-muted: var(--surface-muted);
+  --color-elevated: var(--surface-elevated);
+
+  --color-subtle: var(--border-subtle);
+  --color-strong: var(--border-strong);
+
+  --color-fg: var(--text-primary);
+  --color-fg-secondary: var(--text-secondary);
+  --color-fg-muted: var(--text-muted);
+
+  --color-status-success: var(--status-success);
+  --color-status-success-soft: var(--status-success-soft);
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-soft: var(--status-warning-soft);
+  --color-status-danger: var(--status-danger);
+  --color-status-danger-soft: var(--status-danger-soft);
+  --color-status-info: var(--status-info);
+  --color-status-info-soft: var(--status-info-soft);
+
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/* Native <dialog> mobile navigation drawer reset & backdrop */
+/* Native <dialog> mobile navigation drawer & modal reset */
 .riwi-drawer {
   inset: 0;
   width: auto;
