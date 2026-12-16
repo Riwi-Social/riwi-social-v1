@@ -20,3 +20,7 @@ description: Reglas estrictas de desarrollo Frontend (React 19, TypeScript, Tail
    - `MainLayout`: 3 columnas en escritorio, 1 columna con bottom bar y drawer en móvil.
    - El selector `ES/EN` aplica solo en Perfil, `/showcase/:token` y descarga de CV PDF (`RN-14`).
    - Toda vista asíncrona debe manejar estados `loading`, `empty` y `error`.
+5. **Arquitectura Modular y Anti-Acoplamiento:**
+   - Todo módulo nuevo vive en `src/modules/<feature>/` con subcarpetas `pages/`, `components/`, `hooks/`, `services/`, `types/`.
+   - `src/modules/*` puede importar de `src/components/`, `src/services/`, `src/store/` y `src/shared/`.
+   - Prohibido importar componentes o hooks internos de otro módulo de `src/modules/*`; si algo se reutiliza en 2+ módulos, moverlo a `src/components/ui/` o `src/shared/`.

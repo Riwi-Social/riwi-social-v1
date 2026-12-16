@@ -22,6 +22,10 @@ src/modules/<feature>/
 └── types/        # DTOs synced with contracts/api-and-events.md
 ```
 
+### Module Boundaries (Anti-Coupling)
+- `src/modules/*` may import from `src/components/`, `src/services/`, `src/store/`, and `src/shared/`.
+- Never import internal `components/` or `hooks/` from another feature module (`src/modules/<other>/`). If something is needed by 2+ modules, extract it to `src/components/ui/` or `src/shared/`.
+
 ## Steps
 
 1. Check `contracts/api-and-events.md` and `docs/BUSINESS_RULES.md` for the exact DTOs, endpoints, enums, and role rules of the feature.
