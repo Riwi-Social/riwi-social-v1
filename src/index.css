@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --color-riwi-primary: #6b5cff;
+  --color-riwi-primary-hover: #5746e8;
+  --color-riwi-dark: #181e4b;
+  --color-riwi-accent: #5acca4;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Native <dialog> mobile navigation drawer reset & backdrop */
+.riwi-drawer {
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.riwi-drawer::backdrop {
+  background: rgb(15 23 42 / 0.55);
+  backdrop-filter: blur(2px);
+}
