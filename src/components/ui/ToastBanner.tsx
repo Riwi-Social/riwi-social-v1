@@ -3,10 +3,10 @@ import { X } from 'lucide-react';
 import { useUiStore, type ToastVariant } from '@/store/ui.store';
 
 const VARIANT_CLASSES: Record<ToastVariant, string> = {
-  info: 'border-slate-200 bg-white text-slate-800',
-  success: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-  warning: 'border-amber-200 bg-amber-50 text-amber-900',
-  error: 'border-rose-200 bg-rose-50 text-rose-900',
+  info: 'border-subtle bg-elevated text-fg',
+  success: 'border-status-success/30 bg-status-success-soft text-status-success',
+  warning: 'border-status-warning/30 bg-status-warning-soft text-status-warning',
+  error: 'border-status-danger/30 bg-status-danger-soft text-status-danger',
 };
 
 export function ToastBanner() {

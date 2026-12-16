@@ -53,42 +53,6 @@ Riwi Social es una plataforma web centralizada diseñada para unificar la inform
      ```
   3. Abre el Pull Request apuntando hacia **`develop`** (nunca directo a `main`) y solicita revisión a un compañero con acceso `Write`.
 
-### Convención de Nombres de Ramas
-
-Usar **minúsculas, `kebab-case` y en inglés**, saliendo siempre desde `develop`:
-
-```text
-<tipo>/<referencia>-<descripcion-corta>
-```
-
-- `feat/hu-02-login-jwt` — Nueva funcionalidad o Historia de Usuario
-- `fix/hu-15-edit-timer-validation` — Corrección de bug
-- `refactor/feed-query-keys` — Mejora interna sin cambiar comportamiento
-- `docs/update-readme` — Documentación
-- `chore/setup-eslint` — Configuración, dependencias o mantenimiento
-
-### Convención de Commits (*Conventional Commits*)
-
-Todos los mensajes de commit deben escribirse **en inglés** siguiendo el formato:
-
-```text
-<type>(<scope>): <imperative short description>
-```
-
-- **Tipos permitidos:**
-  - `feat`: nueva funcionalidad o HU
-  - `fix`: corrección de error
-  - `refactor`: refactorización de código sin cambios funcionales
-  - `style`: formato, CSS/Tailwind o ajustes visuales sin lógica
-  - `docs`: cambios en documentación (`README.md`, `contracts/`, etc.)
-  - `test`: pruebas unitarias o de integración
-  - `chore`: dependencias, scripts, CI/CD o configuración
-- **Ejemplos:**
-  - `feat(HU-02): implement login form and protected routes`
-  - `fix(chat): prevent duplicate messages using clientMessageId`
-  - `refactor(feed): extract post card into reusable component`
-  - `docs(readme): add git branch and commit conventions`
-
 ---
 
 ## Arquitectura de Carpetas (`src/`)
