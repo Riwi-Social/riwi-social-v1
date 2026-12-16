@@ -63,6 +63,7 @@ Importar desde `@/components/ui` antes de crear componentes nuevos:
 
 ## 4. Reglas Rápidas de Layout y UI
 
+- **Mobile-First obligatorio:** Diseñar y maquetar primero para viewport móvil (`< 640px`, 1 columna, sin scroll horizontal, áreas táctiles cómodas `>= 40px` y formularios/acciones a ancho completo) y escalar progresivamente hacia tablet y escritorio con `sm:`, `md:` y `lg:`.
 - **Radios:** `rounded-2xl` para cards y modales; `rounded-xl` para botones, inputs e ítems de menú; `rounded-full` para avatares, badges y pills.
 - **Íconos:** Usar exclusivamente `lucide-react` (`h-4 w-4` o `h-5 w-5` con `aria-hidden="true"`).
 - **Estados obligatorios:** Toda vista asíncrona debe renderizar `Skeleton` (`loading`), `EmptyState` (`empty`) y `ErrorState` (`error`).
