@@ -1,5 +1,14 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { ArrowLeft, Briefcase, GraduationCap, ShieldAlert, Users } from 'lucide-react';
+import {
+  ArrowLeft,
+  Briefcase,
+  GraduationCap,
+  LogOut,
+  ShieldAlert,
+  Users,
+} from 'lucide-react';
+import { RiwiLogo, ThemeToggle } from '@/components/ui';
+import { useLogout } from '@/modules/auth/hooks/useAuth';
 
 const ADMIN_ITEMS = [
   { to: '/admin', label: 'Gestión Académica', icon: GraduationCap, end: true },
@@ -8,44 +17,71 @@ const ADMIN_ITEMS = [
   { to: '/admin/employability', label: 'Talento y Shortlists', icon: Briefcase },
 ];
 
+/**
+ * Mobile-First administration and Team Leader supervision layout using semantic Light/Dark tokens.
+ */
 export function AdminLayout() {
+  const logout = useLogout();
+
   return (
-    <div className="min-h-dvh bg-slate-50 text-slate-900 lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="border-b border-slate-200 bg-white p-4 lg:min-h-dvh lg:border-r lg:border-b-0">
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <p className="text-base font-bold text-riwi-dark">Panel Admin / TL</p>
-            <p className="text-xs text-slate-500">Riwi Social</p>
+    <div className="min-h-dvh bg-app text-fg lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
+      <aside className="flex flex-col justify-between border-b border-subtle bg-surface p-4 lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-b-0">
+        <div className="space-y-5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="space-y-1">
+              <RiwiLogo size="sm" />
+              <p className="text-xs font-semibold text-fg-muted">Panel Admin / TL</p>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <ThemeToggle />
+              <NavLink
+                to="/"
+                className="inline-flex items-center gap-1 rounded-xl border border-subtle bg-muted/60 px-2.5 py-1.5 text-xs font-semibold text-fg-secondary transition hover:bg-muted hover:text-fg"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Feed</span>
+              </NavLink>
+            </div>
           </div>
-          <NavLink
-            to="/"
-            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+
+          <nav
+            aria-label="Navegación administrativa"
+            className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Feed
-          </NavLink>
+            {ADMIN_ITEMS.map(({ to, label, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  `flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+                    isActive
+                      ? 'bg-riwi-soft text-riwi-primary'
+                      : 'text-fg-secondary hover:bg-muted hover:text-fg'
+                  }`
+                }
+              >
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </nav>
         </div>
-        <nav aria-label="Navegación administrativa" className="space-y-1">
-          {ADMIN_ITEMS.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
-                  isActive
-                    ? 'bg-riwi-primary/10 text-riwi-primary'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`
-              }
-            >
-              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </nav>
+
+        <div className="hidden border-t border-subtle pt-4 lg:block">
+          <button
+            type="button"
+            onClick={logout}
+            className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-fg-secondary transition hover:bg-status-danger-soft hover:text-status-danger"
+          >
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Cerrar sesión</span>
+          </button>
+        </div>
       </aside>
-      <main className="min-w-0 p-4 lg:p-8">
+
+      <main className="min-w-0 p-4 sm:p-6 lg:p-8">
         <Outlet />
       </main>
     </div>
