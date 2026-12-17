@@ -28,7 +28,9 @@ Guía visual y técnica para mantener consistencia en **modo claro y modo oscuro
 - `border-subtle`: Bordes estándar (`#e6e8f0` / `#252d45`)
 - `border-strong`: Bordes con énfasis (`#cbd2e1` / `#354061`)
 
-### Tipografía (`Inter`)
+### Tipografía (`Space Grotesk` + `Open Sans`)
+- `font-display` (`h1`, `h2`, `h3`): **Space Grotesk** para titulares de marca y encabezados
+- `font-sans` (`body`): **Open Sans** para textos de lectura, formularios, etiquetas y UI
 - `text-fg`: Títulos y texto principal
 - `text-fg-secondary`: Cuerpo de posts y descripciones
 - `text-fg-muted`: Metadatos, fechas, placeholders y subtítulos
@@ -47,7 +49,7 @@ Importar desde `@/components/ui` antes de crear componentes nuevos:
 
 | Componente | Uso principal |
 | :--- | :--- |
-| `RiwiLogo` | Wordmark oficial `</Riwi>` (soporta `size`, `showTagline`, `inverted`) |
+| `RiwiLogo` | Logo oficial `</Riwi> Social` en `.webp` con cambio automático Light/Dark (`size`, `showTagline`, `inverted`) |
 | `ThemeToggle` | Conmutador Light/Dark conectado a `useUiStore` |
 | `Button` | Variantes `primary`, `secondary`, `outline`, `ghost`, `danger` + `isLoading` |
 | `Input` | Campo accesible con `label`, `hint`, `error`, `leftIcon`, `rightElement` |
@@ -63,6 +65,7 @@ Importar desde `@/components/ui` antes de crear componentes nuevos:
 
 ## 4. Reglas Rápidas de Layout y UI
 
+- **Mobile-First obligatorio:** Diseñar y maquetar primero para viewport móvil (`< 640px`, 1 columna, sin scroll horizontal, áreas táctiles cómodas `>= 40px` y formularios/acciones a ancho completo) y escalar progresivamente hacia tablet y escritorio con `sm:`, `md:` y `lg:`.
 - **Radios:** `rounded-2xl` para cards y modales; `rounded-xl` para botones, inputs e ítems de menú; `rounded-full` para avatares, badges y pills.
 - **Íconos:** Usar exclusivamente `lucide-react` (`h-4 w-4` o `h-5 w-5` con `aria-hidden="true"`).
 - **Estados obligatorios:** Toda vista asíncrona debe renderizar `Skeleton` (`loading`), `EmptyState` (`empty`) y `ErrorState` (`error`).
