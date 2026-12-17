@@ -4,6 +4,7 @@ import {
   Bell,
   FolderKanban,
   Home,
+  LogOut,
   Menu,
   MessageSquare,
   Shield,
@@ -11,6 +12,8 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { Avatar, Badge, RiwiLogo, ThemeToggle } from '@/components/ui';
+import { useLogout } from '@/modules/auth/hooks/useAuth';
 import { useAuthStore } from '@/store/auth.store';
 import { useUiStore } from '@/store/ui.store';
 
@@ -32,8 +35,12 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/admin', label: 'Administración', icon: Shield, adminOrTlOnly: true },
 ];
 
+/**
+ * Primary Mobile-First 3-column application layout (RNF-01) using semantic Light/Dark tokens.
+ */
 export function MainLayout() {
   const user = useAuthStore((s) => s.user);
+  const logout = useLogout();
   const isMobileDrawerOpen = useUiStore((s) => s.isMobileDrawerOpen);
   const openMobileDrawer = useUiStore((s) => s.openMobileDrawer);
   const closeMobileDrawer = useUiStore((s) => s.closeMobileDrawer);
@@ -64,10 +71,10 @@ export function MainLayout() {
             end={to === '/'}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+              `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
                 isActive
-                  ? 'bg-riwi-primary/10 text-riwi-primary'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-riwi-soft text-riwi-primary'
+                  : 'text-fg-secondary hover:bg-muted hover:text-fg'
               }`
             }
           >
@@ -79,28 +86,61 @@ export function MainLayout() {
     </ul>
   );
 
+  const renderUserCard = (compact = false) =>
+    user ? (
+      <div className="flex items-center justify-between gap-2.5 rounded-xl border border-subtle bg-muted/60 p-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Avatar src={user.avatarUrl} name={user.fullName} size="sm" online />
+          <div className="min-w-0">
+            <p className="truncate text-xs font-bold text-fg">{user.fullName}</p>
+            <Badge variant="primary" className="mt-0.5 px-1.5 py-0 text-[10px]">
+              {user.tlArea ? `${user.role} · ${user.tlArea}` : user.role}
+            </Badge>
+          </div>
+        </div>
+        {!compact ? (
+          <button
+            type="button"
+            onClick={logout}
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+            className="shrink-0 rounded-lg p-1.5 text-fg-muted transition hover:bg-surface hover:text-status-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riwi-primary"
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
+    ) : null;
+
   return (
-    <div className="min-h-dvh bg-slate-50 text-slate-900">
+    <div className="min-h-dvh bg-app text-fg">
       {/* Mobile Top Bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-subtle bg-surface/95 px-4 py-2.5 backdrop-blur lg:hidden">
         <button
           type="button"
           onClick={openMobileDrawer}
           aria-label="Abrir menú de navegación"
           aria-expanded={isMobileDrawerOpen}
           aria-controls="mobile-nav-drawer"
-          className="rounded-lg p-2 text-slate-700 hover:bg-slate-100"
+          className="rounded-xl p-2 text-fg-secondary transition hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riwi-primary"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
-        <span className="text-base font-bold tracking-tight text-riwi-dark">Riwi Social</span>
-        <NavLink
-          to="/notifications"
-          aria-label="Notificaciones"
-          className="rounded-lg p-2 text-slate-700 hover:bg-slate-100"
-        >
-          <Bell className="h-5 w-5" aria-hidden="true" />
+
+        <NavLink to="/" aria-label="Ir al inicio" className="flex items-center">
+          <RiwiLogo size="sm" />
         </NavLink>
+
+        <div className="flex items-center gap-1.5">
+          <ThemeToggle />
+          <NavLink
+            to="/notifications"
+            aria-label="Notificaciones"
+            className="rounded-xl p-2 text-fg-secondary transition hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riwi-primary"
+          >
+            <Bell className="h-5 w-5" aria-hidden="true" />
+          </NavLink>
+        </div>
       </header>
 
       {/* Native <dialog> Mobile Drawer */}
@@ -116,33 +156,65 @@ export function MainLayout() {
         }}
         className="riwi-drawer lg:hidden"
       >
-        <nav className="flex h-[100svh] w-[min(18rem,80dvw)] flex-col bg-white p-4 shadow-xl">
-          <div className="mb-6 flex items-center justify-between">
-            <span className="text-lg font-bold text-riwi-dark">Riwi Social</span>
+        <nav className="flex h-[100svh] w-[min(18.5rem,82dvw)] flex-col justify-between border-r border-subtle bg-surface p-4 text-fg shadow-xl">
+          <div className="space-y-5 overflow-y-auto">
+            <div className="flex items-center justify-between gap-2">
+              <RiwiLogo size="sm" />
+              <button
+                type="button"
+                onClick={closeMobileDrawer}
+                aria-label="Cerrar menú"
+                autoFocus
+                className="rounded-xl p-2 text-fg-secondary transition hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riwi-primary"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            {renderUserCard(true)}
+            {renderNavLinks(closeMobileDrawer)}
+          </div>
+
+          <div className="space-y-3 border-t border-subtle pt-4">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-xs font-semibold text-fg-muted">Apariencia</span>
+              <ThemeToggle showLabel />
+            </div>
             <button
               type="button"
-              onClick={closeMobileDrawer}
-              aria-label="Cerrar menú"
-              autoFocus
-              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+              onClick={() => {
+                closeMobileDrawer();
+                logout();
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-subtle bg-muted/60 px-3.5 py-2.5 text-sm font-semibold text-status-danger transition hover:bg-status-danger-soft"
             >
-              <X className="h-5 w-5" aria-hidden="true" />
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span>Cerrar sesión</span>
             </button>
           </div>
-          {renderNavLinks(closeMobileDrawer)}
         </nav>
       </dialog>
 
       {/* 3-Column Desktop Layout (RNF-01) */}
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-4 pb-20 lg:grid-cols-[240px_minmax(0,1fr)_280px] lg:py-6 lg:pb-6">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-4 pb-24 lg:grid-cols-[252px_minmax(0,1fr)_288px] lg:py-6 lg:pb-8">
         {/* Left Navigation Column */}
         <aside className="hidden lg:block">
-          <div className="sticky top-6 space-y-6 rounded-2xl border border-slate-200 bg-white p-4">
-            <div className="px-2">
-              <p className="text-lg font-bold tracking-tight text-riwi-dark">Riwi Social</p>
-              <p className="text-xs text-slate-500">Comunidad Académica</p>
+          <div className="sticky top-6 flex flex-col gap-5 rounded-2xl border border-subtle bg-surface p-4 shadow-xs">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <NavLink to="/" aria-label="Ir al inicio">
+                <RiwiLogo size="sm" showTagline />
+              </NavLink>
             </div>
+
             <nav aria-label="Navegación principal">{renderNavLinks()}</nav>
+
+            <div className="space-y-3 border-t border-subtle pt-4">
+              <div className="flex items-center justify-between px-1">
+                <span className="text-xs font-semibold text-fg-muted">Tema</span>
+                <ThemeToggle />
+              </div>
+              {renderUserCard()}
+            </div>
           </div>
         </aside>
 
@@ -154,15 +226,21 @@ export function MainLayout() {
         {/* Right Contextual Widgets Column */}
         <aside className="hidden lg:block">
           <div className="sticky top-6 space-y-4">
-            <section className="rounded-2xl border border-slate-200 bg-white p-4">
-              <h2 className="text-sm font-semibold text-slate-900">Proyectos con vacantes</h2>
-              <p className="mt-2 text-xs text-slate-500">
+            <section className="rounded-2xl border border-subtle bg-surface p-4 shadow-xs">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-bold text-fg">Proyectos con vacantes</h2>
+                <Badge variant="accent">PI</Badge>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-fg-muted">
                 Aquí aparecerán los Proyectos Integradores abiertos de tu cohorte.
               </p>
             </section>
-            <section className="rounded-2xl border border-slate-200 bg-white p-4">
-              <h2 className="text-sm font-semibold text-slate-900">Actividad del clan</h2>
-              <p className="mt-2 text-xs text-slate-500">
+            <section className="rounded-2xl border border-subtle bg-surface p-4 shadow-xs">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-bold text-fg">Actividad del clan</h2>
+                <Badge variant="primary">TL</Badge>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-fg-muted">
                 Recordatorios de entrega y avisos fijados por tus Team Leaders.
               </p>
             </section>
@@ -173,7 +251,7 @@ export function MainLayout() {
       {/* Mobile Bottom Navigation Bar */}
       <nav
         aria-label="Navegación inferior"
-        className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-slate-200 bg-white px-2 py-2 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-subtle bg-surface/95 px-2 py-2 backdrop-blur lg:hidden"
       >
         {visibleNavItems.slice(0, 5).map(({ to, label, icon: Icon }) => (
           <NavLink
@@ -182,8 +260,8 @@ export function MainLayout() {
             end={to === '/'}
             aria-label={label}
             className={({ isActive }) =>
-              `flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[11px] font-medium ${
-                isActive ? 'text-riwi-primary' : 'text-slate-500'
+              `flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1 text-[11px] font-semibold transition ${
+                isActive ? 'text-riwi-primary' : 'text-fg-muted hover:text-fg'
               }`
             }
           >
