@@ -3,6 +3,7 @@ import { AdminLayout } from '@/app/layouts/AdminLayout';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { MainLayout } from '@/app/layouts/MainLayout';
 import { ShowcaseLayout } from '@/app/layouts/ShowcaseLayout';
+import { ProfilePage } from '@/modules/profile/pages/ProfilePage';
 
 function PlaceholderView({ title, description }: { title: string; description: string }) {
   return (
@@ -102,12 +103,19 @@ export function AppRouter() {
           <Route
             path="/profile"
             element={
+              <ProfilePage />
+            }
+          />
+          <Route
+            path="/profile/edit"
+            element={
               <PlaceholderView
-                title="Mi Perfil Técnico"
-                description="Perfil bilingüe ES/EN, skills, badges y descarga de CV en PDF (HU-09 / HU-10)."
+                title="Editar Perfil"
+                description="Formulario de edición de perfil bilingüe con validación y subida de avatar (HU-09 / HU-10)."
               />
             }
           />
+          
         </Route>
 
         {/* Admin & TL Supervision Layout */}

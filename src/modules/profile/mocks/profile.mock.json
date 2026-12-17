@@ -1,0 +1,60 @@
+{
+  "id": "user-001",
+  "full_name": "Valentina Ríos",
+  "role": "CODER",
+  "bio_es": "Coder apasionada por crear productos digitales útiles y accesibles. Me gusta convertir problemas complejos en experiencias simples, aprender en comunidad y participar en proyectos con impacto social.",
+  "bio_en": "Coder passionate about building useful and accessible digital products. I enjoy turning complex problems into simple experiences, learning in community and joining projects with social impact.",
+  "email": "valentina@riwi.io",
+  "location": "Medellín, Colombia",
+  "cohort": "Cohorte 9",
+  "clan": "Clan Lovelace",
+  "github_url": "https://github.com/valerios",
+  "linkedin_url": "https://linkedin.com/in/valerios",
+  "avatar_url": null,
+  "skills": [
+    {
+      "id": "skill-001",
+      "name": "React"
+    },
+    {
+      "id": "skill-002",
+      "name": "TypeScript"
+    },
+    {
+      "id": "skill-003",
+      "name": "Node.js"
+    },
+    {
+      "id": "skill-004",
+      "name": "PostgreSQL"
+    },
+    {
+      "id": "skill-005",
+      "name": "Tailwind CSS"
+    },
+    {
+      "id": "skill-006",
+      "name": "Git"
+    }
+  ],
+  "recent_activity": [
+    {
+      "id": "act-001",
+      "text": "Publicó un avance en FlowTask",
+      "time_es": "Hace 2 horas",
+      "time_en": "2 hours ago"
+    },
+    {
+      "id": "act-002",
+      "text": "Se unió al proyecto AgroLink",
+      "time_es": "Ayer",
+      "time_en": "Yesterday"
+    },
+    {
+      "id": "act-003",
+      "text": "Completó la ruta de TypeScript",
+      "time_es": "Hace 4 días",
+      "time_en": "4 days ago"
+    }
+  ]
+}

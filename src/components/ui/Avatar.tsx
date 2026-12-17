@@ -1,12 +1,14 @@
 import { useState } from 'react';
 
-type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+type AvatarShape = 'circle' | 'rounded';
 
 interface AvatarProps {
   src?: string | null;
   name: string;
   size?: AvatarSize;
   online?: boolean;
+  shape?: AvatarShape;
   className?: string;
 }
 
@@ -16,6 +18,12 @@ const SIZE_CLASSES: Record<AvatarSize, string> = {
   md: 'h-10 w-10 text-sm',
   lg: 'h-12 w-12 text-base',
   xl: 'h-16 w-16 text-lg',
+  '2xl': 'h-24 w-24 text-2xl',
+};
+
+const SHAPE_CLASSES: Record<AvatarShape, string> = {
+  circle: 'rounded-full',
+  rounded: 'rounded-2xl',
 };
 
 function getInitials(name: string): string {
@@ -33,6 +41,7 @@ export function Avatar({
   name,
   size = 'md',
   online = false,
+  shape = 'circle',
   className = '',
 }: AvatarProps) {
   const [hasError, setHasError] = useState(false);
@@ -45,12 +54,12 @@ export function Avatar({
           src={src ?? undefined}
           alt={name}
           onError={() => setHasError(true)}
-          className={`rounded-full object-cover ring-1 ring-subtle ${SIZE_CLASSES[size]}`}
+          className={`object-cover ring-1 ring-subtle ${SHAPE_CLASSES[shape]} ${SIZE_CLASSES[size]}`}
         />
       ) : (
         <div
           aria-label={name}
-          className={`flex items-center justify-center rounded-full bg-riwi-soft font-semibold text-riwi-primary ring-1 ring-subtle ${SIZE_CLASSES[size]}`}
+          className={`flex items-center justify-center ${SHAPE_CLASSES[shape]} bg-riwi-soft font-semibold text-riwi-primary ring-1 ring-subtle ${SIZE_CLASSES[size]}`}
         >
           {getInitials(name)}
         </div>
