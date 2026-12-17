@@ -3,12 +3,13 @@ import { AdminLayout } from '@/app/layouts/AdminLayout';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { MainLayout } from '@/app/layouts/MainLayout';
 import { ShowcaseLayout } from '@/app/layouts/ShowcaseLayout';
+import { AcademicManagementPage } from '@/modules/administration';
 
 function PlaceholderView({ title, description }: { title: string; description: string }) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6">
+    <section className="rounded-2xl border border-subtle bg-surface p-6">
       <h1 className="text-xl font-bold text-riwi-dark">{title}</h1>
-      <p className="mt-2 text-sm text-slate-600">{description}</p>
+      <p className="mt-2 text-sm text-fg-secondary">{description}</p>
     </section>
   );
 }
@@ -112,15 +113,8 @@ export function AppRouter() {
 
         {/* Admin & TL Supervision Layout */}
         <Route path="/admin" element={<AdminLayout />}>
-          <Route
-            index
-            element={
-              <PlaceholderView
-                title="Gestión Académica"
-                description="Cohortes, clanes/rutas y asignación de Team Leaders (HU-06)."
-              />
-            }
-          />
+          <Route index element={<Navigate to="/admin/academic" replace />} />
+          <Route path="academic" element={<AcademicManagementPage />} />
           <Route
             path="users"
             element={

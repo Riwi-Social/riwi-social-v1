@@ -1,53 +1,75 @@
-import { NavLink, Outlet } from 'react-router-dom';
-import { ArrowLeft, Briefcase, GraduationCap, ShieldAlert, Users } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Outlet } from 'react-router-dom';
+import { AdminSidebar } from '@/modules/administration/components/shell/AdminSidebar';
+import { AdminTopbar } from '@/modules/administration/components/shell/AdminTopbar';
+import { useUiStore } from '@/store/ui.store';
 
-const ADMIN_ITEMS = [
-  { to: '/admin', label: 'Gestión Académica', icon: GraduationCap, end: true },
-  { to: '/admin/users', label: 'Usuarios y CSV', icon: Users },
-  { to: '/admin/moderation', label: 'Moderación IA', icon: ShieldAlert },
-  { to: '/admin/employability', label: 'Talento y Shortlists', icon: Briefcase },
-];
-
+/**
+ * Administration shell: fixed sidebar on desktop, native `<dialog>` drawer on mobile
+ * (same pattern as `MainLayout`), topbar and routed content. Only semantic tokens are used,
+ * so light and dark themes work without extra classes.
+ */
 export function AdminLayout() {
+  const isMobileDrawerOpen = useUiStore((s) => s.isMobileDrawerOpen);
+  const openMobileDrawer = useUiStore((s) => s.openMobileDrawer);
+  const closeMobileDrawer = useUiStore((s) => s.closeMobileDrawer);
+  const drawerRef = useRef<HTMLDialogElement | null>(null);
+
+  useEffect(() => {
+    const dialog = drawerRef.current;
+    if (!dialog) return;
+    if (isMobileDrawerOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!isMobileDrawerOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [isMobileDrawerOpen]);
+
+  // Leaving the admin area while the drawer is open must not leave the store flag set.
+  useEffect(() => closeMobileDrawer, [closeMobileDrawer]);
+
+  // The drawer is `lg:hidden`, but a hidden modal `<dialog>` stays open and keeps the whole page
+  // inert. Close it as soon as the viewport reaches the desktop breakpoint (Tailwind `lg` = 64rem).
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const handleChange = (event: MediaQueryListEvent) => {
+      if (event.matches) closeMobileDrawer();
+    };
+    desktop.addEventListener('change', handleChange);
+    return () => desktop.removeEventListener('change', handleChange);
+  }, [closeMobileDrawer]);
+
   return (
-    <div className="min-h-dvh bg-slate-50 text-slate-900 lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="border-b border-slate-200 bg-white p-4 lg:min-h-dvh lg:border-r lg:border-b-0">
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <p className="text-base font-bold text-riwi-dark">Panel Admin / TL</p>
-            <p className="text-xs text-slate-500">Riwi Social</p>
-          </div>
-          <NavLink
-            to="/"
-            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Feed
-          </NavLink>
+    <div className="min-h-dvh bg-app text-fg lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <aside className="hidden border-r border-subtle bg-surface lg:block">
+        <div className="sticky top-0 h-dvh overflow-y-auto">
+          <AdminSidebar />
         </div>
-        <nav aria-label="Navegación administrativa" className="space-y-1">
-          {ADMIN_ITEMS.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
-                  isActive
-                    ? 'bg-riwi-primary/10 text-riwi-primary'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`
-              }
-            >
-              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </nav>
       </aside>
-      <main className="min-w-0 p-4 lg:p-8">
-        <Outlet />
-      </main>
+
+      <div className="flex min-w-0 flex-col">
+        <AdminTopbar onOpenMenu={openMobileDrawer} isMenuOpen={isMobileDrawerOpen} />
+        <main className="min-w-0 flex-1 p-4 lg:p-8">
+          <div className="mx-auto max-w-7xl">
+            <Outlet />
+          </div>
+        </main>
+      </div>
+
+      <dialog
+        ref={drawerRef}
+        id="admin-mobile-nav"
+        aria-label="Menú de navegación administrativa"
+        onClose={closeMobileDrawer}
+        onClick={(event) => {
+          if (event.target === drawerRef.current) closeMobileDrawer();
+        }}
+        className="riwi-drawer lg:hidden"
+      >
+        <div className="h-[100svh] w-[min(18rem,85dvw)] overflow-y-auto bg-surface shadow-xl">
+          <AdminSidebar onNavigate={closeMobileDrawer} onClose={closeMobileDrawer} />
+        </div>
+      </dialog>
     </div>
   );
 }
