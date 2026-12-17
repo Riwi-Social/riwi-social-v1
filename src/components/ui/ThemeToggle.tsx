@@ -7,7 +7,7 @@ interface ThemeToggleProps {
 }
 
 /**
- * Toggles light and dark mode using the global UI store.
+ * Accessible sliding pill switch toggling between light and dark mode via the UI store.
  */
 export function ThemeToggle({ className = '', showLabel = false }: ThemeToggleProps) {
   const theme = useUiStore((s) => s.theme);
@@ -17,17 +17,48 @@ export function ThemeToggle({ className = '', showLabel = false }: ThemeTogglePr
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={isDark}
       onClick={toggleTheme}
       aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-      title={isDark ? 'Modo claro' : 'Modo oscuro'}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl border border-subtle bg-surface px-2.5 py-2 text-sm font-medium text-fg-secondary transition hover:bg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riwi-primary ${className}`}
+      title={isDark ? 'Modo oscuro activado' : 'Modo claro activado'}
+      className={`group inline-flex cursor-pointer items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riwi-primary ${className}`}
     >
-      {isDark ? (
-        <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
-      ) : (
-        <Moon className="h-4 w-4" aria-hidden="true" />
-      )}
-      {showLabel ? <span>{isDark ? 'Modo claro' : 'Modo oscuro'}</span> : null}
+      <span className="relative inline-flex h-8 w-[60px] items-center rounded-full border border-subtle bg-muted p-1 transition-colors duration-200 group-hover:border-strong dark:bg-surface">
+        {/* Background track icons */}
+        <span className="flex w-full items-center justify-between px-1" aria-hidden="true">
+          <Sun
+            className={`h-3.5 w-3.5 transition-colors duration-200 ${
+              isDark ? 'text-fg-muted/60' : 'text-amber-500'
+            }`}
+          />
+          <Moon
+            className={`h-3.5 w-3.5 transition-colors duration-200 ${
+              isDark ? 'text-riwi-primary' : 'text-fg-muted/60'
+            }`}
+          />
+        </span>
+
+        {/* Sliding thumb */}
+        <span
+          aria-hidden="true"
+          className={`absolute left-1 flex h-6 w-6 items-center justify-center rounded-full bg-surface shadow-xs ring-1 ring-black/5 transition-transform duration-200 ease-out dark:bg-muted dark:ring-white/10 ${
+            isDark ? 'translate-x-7' : 'translate-x-0'
+          }`}
+        >
+          {isDark ? (
+            <Moon className="h-3.5 w-3.5 text-riwi-primary" />
+          ) : (
+            <Sun className="h-3.5 w-3.5 text-amber-500" />
+          )}
+        </span>
+      </span>
+
+      {showLabel ? (
+        <span className="text-xs font-semibold text-fg-secondary">
+          {isDark ? 'Oscuro' : 'Claro'}
+        </span>
+      ) : null}
     </button>
   );
 }
