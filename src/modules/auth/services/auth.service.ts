@@ -5,13 +5,18 @@ import type {
   LoginPayload,
   LoginResponse,
 } from '../types/auth.types';
+import { authMock, isAuthMockEnabled } from './auth.mock';
 
 export const authService = {
   login: (payload: LoginPayload) =>
-    apiClient.post<LoginResponse>('/auth/login', payload, { skipAuth: true }),
+    isAuthMockEnabled()
+      ? authMock.login(payload)
+      : apiClient.post<LoginResponse>('/auth/login', payload, { skipAuth: true }),
 
-  getMe: () => apiClient.get<AuthUser>('/auth/me'),
+  getMe: () => (isAuthMockEnabled() ? authMock.getMe() : apiClient.get<AuthUser>('/auth/me')),
 
   changePassword: (payload: ChangePasswordPayload) =>
-    apiClient.post<void>('/auth/change-password', payload),
+    isAuthMockEnabled()
+      ? authMock.changePassword(payload)
+      : apiClient.post<void>('/auth/change-password', payload),
 };
