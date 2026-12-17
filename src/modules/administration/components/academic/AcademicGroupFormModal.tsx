@@ -16,13 +16,15 @@ interface AcademicGroupFormModalProps {
   /** Cohort preselected when the modal is opened from a cohort's details. */
   defaultCohortId?: string;
   onClose: () => void;
-  /** Receives validated form values. The parent decides what to do (no persistence here). */
+  /** Receives validated form values. The parent persists it through the service layer. */
   onSubmit: (values: AcademicGroupFormValues) => void;
+  /** Request in flight: disables the form actions. */
+  isSubmitting?: boolean;
 }
 
 /**
- * "Crear grupo". `specialty` is a UI-only text field: `POST /academic-groups` does not
- * define it, so it must not be sent to the backend until the contract confirms it.
+ * "Crear grupo". `specialty` is a text field that the contract of `POST /academic-groups`
+ * does not define: the page sends it only to the mock server, never as part of the contract payload.
  */
 export function AcademicGroupFormModal({
   open,
@@ -30,6 +32,7 @@ export function AcademicGroupFormModal({
   defaultCohortId = '',
   onClose,
   onSubmit,
+  isSubmitting = false,
 }: AcademicGroupFormModalProps) {
   return (
     <Modal open={open} onClose={onClose} title="Crear grupo">
@@ -38,6 +41,7 @@ export function AcademicGroupFormModal({
         defaultCohortId={defaultCohortId}
         onCancel={onClose}
         onSubmit={onSubmit}
+        isSubmitting={isSubmitting}
       />
     </Modal>
   );
@@ -48,11 +52,13 @@ function AcademicGroupForm({
   defaultCohortId,
   onCancel,
   onSubmit,
+  isSubmitting,
 }: {
   cohorts: readonly Cohort[];
   defaultCohortId: string;
   onCancel: () => void;
   onSubmit: (values: AcademicGroupFormValues) => void;
+  isSubmitting: boolean;
 }) {
   const { values, errors, setField, handleSubmit } = useValidatedForm<AcademicGroupFormValues>(
     {
@@ -128,7 +134,7 @@ function AcademicGroupForm({
           />
         </div>
       </div>
-      <FormActions submitLabel="Crear grupo" onCancel={onCancel} />
+      <FormActions submitLabel="Crear grupo" onCancel={onCancel} isSubmitting={isSubmitting} />
     </form>
   );
 }

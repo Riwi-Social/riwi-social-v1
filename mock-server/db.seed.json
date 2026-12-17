@@ -1,0 +1,178 @@
+{
+  "cohorts": [
+    {
+      "id": "cohort-001",
+      "name": "Cohorte 5",
+      "startDate": "2026-01-15T00:00:00.000Z",
+      "endDate": "2026-12-15T00:00:00.000Z",
+      "currentPhase": "ADVANCED",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "cohort-002",
+      "name": "Cohorte 6",
+      "startDate": "2026-06-01T00:00:00.000Z",
+      "endDate": "2027-05-30T00:00:00.000Z",
+      "currentPhase": "BASIC",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "cohort-003",
+      "name": "Cohorte 4",
+      "startDate": "2025-01-15T00:00:00.000Z",
+      "endDate": "2025-12-15T00:00:00.000Z",
+      "currentPhase": "GRADUATED",
+      "status": "FINISHED"
+    }
+  ],
+  "academic-groups": [
+    {
+      "id": "group-001",
+      "cohortId": "cohort-001",
+      "name": "Clan Node Nest AM",
+      "type": "CLAN",
+      "specialty": "Node Nest AM",
+      "minTeamSize": 5,
+      "maxTeamSize": 6
+    },
+    {
+      "id": "group-002",
+      "cohortId": "cohort-001",
+      "name": "Ruta Frontend",
+      "type": "ROUTE",
+      "specialty": "Frontend TS",
+      "minTeamSize": 3,
+      "maxTeamSize": 5
+    },
+    {
+      "id": "group-003",
+      "cohortId": "cohort-001",
+      "name": "Clan Artificial Intelligence",
+      "type": "CLAN",
+      "specialty": "AI",
+      "minTeamSize": 5,
+      "maxTeamSize": 6
+    },
+    {
+      "id": "group-004",
+      "cohortId": "cohort-002",
+      "name": "Clan Node Nest PM",
+      "type": "CLAN",
+      "specialty": "Node Nest PM",
+      "minTeamSize": 5,
+      "maxTeamSize": 6
+    },
+    {
+      "id": "group-005",
+      "cohortId": "cohort-002",
+      "name": "Ruta Data Analytics",
+      "type": "ROUTE",
+      "specialty": "Data Analytics",
+      "minTeamSize": 3,
+      "maxTeamSize": 5
+    }
+  ],
+  "users": [
+    {
+      "id": "user-001",
+      "fullName": "Carlos Rodríguez",
+      "email": "carlos.rodriguez@riwi.io",
+      "role": "TL",
+      "tlArea": "DEV",
+      "status": "ACTIVE",
+      "academicGroupId": null
+    },
+    {
+      "id": "user-002",
+      "fullName": "Laura Martínez",
+      "email": "laura.martinez@riwi.io",
+      "role": "TL",
+      "tlArea": "HSE",
+      "status": "ACTIVE",
+      "academicGroupId": null
+    },
+    {
+      "id": "user-003",
+      "fullName": "Andrés Pérez",
+      "email": "andres.perez@riwi.io",
+      "role": "TL",
+      "tlArea": "ENGLISH",
+      "status": "ACTIVE",
+      "academicGroupId": null
+    },
+    {
+      "id": "user-004",
+      "fullName": "María González",
+      "email": "maria.gonzalez@riwi.io",
+      "role": "TL",
+      "tlArea": "DEV",
+      "status": "ACTIVE",
+      "academicGroupId": null
+    },
+    {
+      "id": "user-005",
+      "fullName": "Administrador Riwi",
+      "email": "admin@riwi.io",
+      "role": "ADMIN",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "academicGroupId": null
+    }
+  ],
+  "academic-group-tls": [
+    {
+      "id": "group-tl-001",
+      "academicGroupId": "group-001",
+      "tlId": "user-001",
+      "area": "DEV"
+    },
+    {
+      "id": "group-tl-002",
+      "academicGroupId": "group-001",
+      "tlId": "user-002",
+      "area": "HSE"
+    },
+    {
+      "id": "group-tl-003",
+      "academicGroupId": "group-001",
+      "tlId": "user-003",
+      "area": "ENGLISH"
+    },
+    {
+      "id": "group-tl-004",
+      "academicGroupId": "group-002",
+      "tlId": "user-001",
+      "area": "DEV"
+    },
+    {
+      "id": "group-tl-005",
+      "academicGroupId": "group-002",
+      "tlId": "user-003",
+      "area": "ENGLISH"
+    },
+    {
+      "id": "group-tl-006",
+      "academicGroupId": "group-003",
+      "tlId": "user-004",
+      "area": "DEV"
+    },
+    {
+      "id": "group-tl-007",
+      "academicGroupId": "group-003",
+      "tlId": "user-002",
+      "area": "HSE"
+    },
+    {
+      "id": "group-tl-008",
+      "academicGroupId": "group-004",
+      "tlId": "user-001",
+      "area": "DEV"
+    },
+    {
+      "id": "group-tl-009",
+      "academicGroupId": "group-005",
+      "tlId": "user-003",
+      "area": "ENGLISH"
+    }
+  ]
+}

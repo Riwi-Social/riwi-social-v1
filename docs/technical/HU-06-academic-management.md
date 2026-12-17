@@ -1,6 +1,6 @@
 # HU-06 — Gestión de Cohortes, Clanes/Rutas y asignación de Team Leaders
 
-> **Estado:** interfaz implementada con **datos simulados (mock)**. No hay peticiones HTTP, persistencia ni autenticación real.
+> **Estado:** interfaz conectada a una **API simulada y persistente (JSON Server)** por la capa de servicios. Hasta que exista el backend real, los datos viven en `mock-server/db.json`. No hay autenticación real. Ver [`mock-server/README.md`](../../mock-server/README.md).
 > **Fuentes de verdad:** [`PRODUCT_BACKLOG.md`](../../PRODUCT_BACKLOG.md), [`contracts/api-and-events.md`](../../contracts/api-and-events.md), [`docs/BUSINESS_RULES.md`](../BUSINESS_RULES.md), [`docs/DESIGN_SYSTEM.md`](../DESIGN_SYSTEM.md).
 > **Mockups de referencia:** `docs/mockups/admin/academic-management/`.
 
@@ -30,7 +30,7 @@
 
 ## 2. Funcionalidades implementadas
 
-Todo vive en `/admin/academic`. Los datos provienen de mocks (sección 4).
+Todo vive en `/admin/academic`. Los datos vienen de la API simulada (sección 4) y las altas/ediciones **se guardan**.
 
 | Funcionalidad | Estado | Detalle |
 | :--- | :---: | :--- |
@@ -39,22 +39,21 @@ Todo vive en `/admin/academic`. Los datos provienen de mocks (sección 4).
 | Filtros y contadores | ✅ | Filtros por cohorte y tipo; contador de grupos (sigue el filtro), de cohortes y de asignaciones (ver abajo). |
 | Asignaciones de Team Leaders | ✅ | Tabla de solo lectura *Team Leader / Área / Grupo*. |
 | Detalle de cohorte y de grupo | ✅ | Modales armados con los datos de las listas (el contrato no define endpoints de detalle). |
-| Crear cohorte | 🟡 UI | Formulario nombre + fechas. Valida y muestra aviso; **no guarda**. |
-| Editar cohorte | 🟡 UI | Solo **fechas** (lo único que permite `PATCH`). Valida y muestra aviso; **no guarda**. |
-| Crear grupo | 🟡 UI | Nombre, cohorte, tipo, especialidad, tamaños. Valida y muestra aviso; **no guarda**. |
-| Asignar Team Leader | 🟡 UI | Grupo, TL y área. Valida y muestra aviso; **no guarda**. |
+| Crear cohorte | ✅ | Nombre + fechas (`POST /cohorts`). Se guarda con fase `BASIC` y estado `ACTIVE` (supuesto provisional). |
+| Editar cohorte | ✅ | Solo **fechas** (`PATCH /cohorts/:id`). |
+| Crear grupo | ✅ | Nombre, cohorte, tipo, tamaños (`POST /academic-groups`). La especialidad solo la acepta el mock. |
+| Asignar Team Leader | ✅ | Grupo, TL y área (`POST /academic-groups/:id/tls`). |
 | Permisos visuales ADMIN/TL | ✅ | Ver sección 2.1. |
 | Validaciones de formularios | ✅ | Ver sección 2.2. |
-| Estados de carga, error y vacío | 🟡 | Componentes listos y conectados, pero con mocks la página siempre está en `ready` (ver abajo). |
-
-🟡 = interfaz funcional sin persistencia.
+| Estados de carga, error y vacío | ✅ | Derivados de las consultas; el error ofrece «Reintentar» (ver abajo). |
+| Avisos y envío | ✅ | Toast de éxito/error; botones deshabilitados con estado de carga mientras se envía; el modal se cierra solo si la petición tuvo éxito. |
 
 **Contadores y filtros.**
 - *Cohortes:* total de cohortes. Cada tarjeta muestra los grupos de su cohorte (sin filtrar).
 - *Clanes y rutas:* "N grupos" refleja el resultado de los filtros. Sin coincidencias se muestra un estado vacío con "Limpiar filtros".
 - *Asignaciones:* cuenta solo las asignaciones cuyo grupo existe. Usa **la misma lista** (`visibleAssignments`) que la tabla, así nunca discrepan. La tabla y su contador **no** dependen de los filtros de grupos.
 
-**Estados de carga/error/vacío.** `AcademicListState` resuelve los tres casos con `Skeleton`, `ErrorState` y `EmptyState`. En [`AcademicManagementPage.tsx`](../../src/modules/administration/pages/AcademicManagementPage.tsx) el estado es la constante `DATA_STATUS = 'ready'`, así que *loading* y *error* **no son alcanzables desde la interfaz** hasta conectar la API. El estado vacío sí aparece (filtros sin resultados).
+**Estados de carga/error/vacío.** `AcademicListState` resuelve los tres casos con `Skeleton`, `ErrorState` y `EmptyState`. El estado sale de `useAcademicData` (cargando si falta alguna consulta, error si alguna falla); «Reintentar» relanza solo las consultas fallidas.
 
 ### 2.1 Permisos visuales
 
@@ -76,7 +75,7 @@ Funciones puras en [`utils/academic-validation.ts`](../../src/modules/administra
 | :--- | :--- |
 | Crear cohorte / Editar fechas | Nombre obligatorio (solo al crear); fechas obligatorias y válidas; `fin >= inicio`. |
 | Crear grupo | Nombre, cohorte y especialidad obligatorios; tamaños enteros positivos; `máx >= mín`. |
-| Asignar TL | Grupo, TL y área obligatorios; aviso local si ya existe esa asignación (grupo + TL + área). Este aviso es de UI, **no** una regla del contrato. |
+| Asignar TL | Grupo, TL y área obligatorios; aviso local si el TL ya está asignado al grupo (clave **grupo + TL**, sin importar el área). El mock también responde 409; no es una regla del contrato. |
 
 Los errores aparecen al primer envío y se actualizan al escribir (hook `useValidatedForm`).
 
@@ -98,10 +97,12 @@ src/modules/administration/
 │   │   └── ActionLink, FormActions                # piezas auxiliares
 │   └── shell/                     # Shell administrativo
 │       └── AdminSidebar, AdminTopbar, AdminLogo, PageHeader
-├── hooks/useValidatedForm.ts      # Estado de formulario + validación al enviar
-├── mocks/
-│   ├── academic-data.json         # Copia sin cambios de academic-data.json (raíz)
-│   └── academic.mocks.ts          # Adaptador snake_case -> camelCase
+├── services/academic.service.ts   # Llamadas HTTP tipadas sobre api-client
+├── hooks/
+│   ├── academicQueryKeys.ts       # queryKeys jerárquicas ['academic', ...]
+│   ├── useAcademicData.ts         # Consultas + vistas ensambladas + estado
+│   ├── useAcademicMutations.ts    # Mutaciones con invalidación
+│   └── useValidatedForm.ts        # Estado de formulario + validación al enviar
 ├── types/academic.types.ts        # Tipos de contrato, de UI/mock y de formularios
 └── utils/
     ├── academic-format.ts         # Fechas, etiquetas y textos
@@ -119,21 +120,25 @@ src/modules/administration/
 | `src/assets/logoRS.png`, `logoRS-darkMode.png` | Logos claro/oscuro (originales, sin optimizar). |
 
 **Cómo se relacionan.**
-`AcademicManagementPage` lee los mocks, calcula filtros/contadores/permisos y mantiene el estado de qué diálogo está abierto. Pasa datos y callbacks por props a los componentes de `components/academic/`, que son presentacionales. Los modales de formulario usan `useValidatedForm` + `utils/academic-validation`. Los textos y fechas se formatean con `utils/academic-format`. Los tipos salen de `types/academic.types.ts`, que a su vez importa los enums oficiales de `src/shared/types/api.types.ts` (sin modificarlo).
+`AcademicManagementPage` lee los datos con `useAcademicData`, ejecuta las mutaciones, calcula filtros/contadores/permisos y mantiene el estado de qué diálogo está abierto. Pasa datos y callbacks por props a los componentes de `components/academic/`, que son presentacionales. Los modales de formulario usan `useValidatedForm` + `utils/academic-validation`. Los textos y fechas se formatean con `utils/academic-format`. Los tipos salen de `types/academic.types.ts`, que a su vez importa los enums oficiales de `src/shared/types/api.types.ts` (sin modificarlo).
 
 ---
 
-## 4. Datos y funcionamiento actual
+## 4. Datos y funcionamiento actual (API simulada)
 
-- **No hay red ni persistencia.** No existe `fetch`, `apiClient`, `useQuery` ni `localStorage` en `src/modules/`.
-- **Origen de los datos.** [`mocks/academic-data.json`](../../src/modules/administration/mocks/academic-data.json) es una copia idéntica de `academic-data.json` (raíz): 3 cohortes, 5 grupos, 4 usuarios `TL` (más 1 `ADMIN`) y 9 asignaciones.
-- **Adaptación** en [`mocks/academic.mocks.ts`](../../src/modules/administration/mocks/academic.mocks.ts):
-  - `snake_case` → `camelCase`.
-  - Solo los usuarios con rol `TL` pasan a `MOCK_TL_CANDIDATES`; el `ADMIN` no se ofrece como TL.
-  - La especialidad legible se **deriva** del código (`NODE_NEST_AM` → "Node Nest AM"); no se modifica el original.
-  - Una asignación que apunte a un TL inexistente lanza error al cargar.
-- **Los formularios no cambian lo que se ve.** Al enviar uno válido se cierra el modal y aparece un aviso "Los cambios aún no se guardan: falta conectar el backend". Las listas **no se actualizan**.
-- **Payloads para la integración futura** (en `types/academic.types.ts`): `CreateCohortPayload`, `UpdateCohortPayload`, `CreateAcademicGroupPayload`, `AssignTlPayload`. Hoy **no se usan** en ningún sitio (ni tampoco `fromDateInputValue`, que convertirá `yyyy-mm-dd` a ISO 8601 UTC). Existen para que, al integrar, se envíen solo los campos que respalda el contrato.
+```
+Página → hooks (TanStack Query) → academic.service.ts → apiClient → VITE_API_URL
+       → JSON Server :3001/api/v1 (validación + router) → mock-server/db.json
+```
+
+- **Persistencia real en archivo.** `mock-server/db.json` (ignorado por Git) se crea desde `mock-server/db.seed.json` y se escribe en cada alta/edición; sobrevive a reinicios. No se usa `localStorage` ni hay datos embebidos en componentes.
+- **Semilla.** `db.seed.json` conserva los ids y datos de las 3 cohortes, 5 grupos, 4 TL (+1 `ADMIN`) y 9 asignaciones del JSON original, en `camelCase`. Las asignaciones reciben `id` y la especialidad legible se guarda como texto (`Node Nest AM`).
+- **Un único punto de configuración.** `VITE_API_URL`: `.env.mock` apunta a `http://localhost:3001/api/v1` (solo con `--mode mock`); `npm run dev` no cambia. Pasar al backend real es cambiar esa variable.
+- **Contrato vs. extensiones del mock.** Los endpoints de HU-06 siguen el contrato (`GET/POST/PATCH /cohorts`, `GET/POST /academic-groups`, `POST /academic-groups/:id/tls`). Son **solo del mock** `GET /users?role=TL`, `GET /academic-group-tls` y `specialty` al crear un grupo; el servicio los marca así y `CreateAcademicGroupPayload` **no** incluye `specialty` (se envía con un tipo local del servicio).
+- **Validaciones del servidor** (400/404/409, ver `mock-server/README.md`): fechas y `end >= start`, tamaños y `max >= min`, campos obligatorios, enums, existencia de cohorte/grupo/TL, usuario con rol `TL` y duplicado grupo + TL.
+- **Valores por defecto provisionales.** Cohorte nueva: `currentPhase: BASIC`, `status: ACTIVE`; el contrato no confirma qué asigna el backend real.
+- **Tras cada mutación** se invalidan las consultas afectadas (`['academic','cohorts' | 'groups' | 'tl-assignments']`). Las fechas del formulario (`yyyy-mm-dd`) se envían como ISO 8601 UTC con `fromDateInputValue`.
+- **Comandos:** `npm run dev:mock` (web + API), `npm run mock:api`, `npm run mock:reset` (restaura la base desde el seed).
 
 ---
 
@@ -169,13 +174,13 @@ src/modules/administration/
 
 ## 7. Pendientes y limitaciones
 
-**Integración con backend**
-- Conectar `GET/POST/PATCH /cohorts`, `GET/POST /academic-groups` y `POST /academic-groups/:id/tls` con `api-client.ts`, y construir los payloads con los tipos reservados.
-- Sustituir `mocks/` por hooks de **TanStack Query** (`queryKeys` jerárquicas) y mutaciones con invalidación; reemplazar el aviso "no se guardan" por el resultado real. `DATA_STATUS` pasaría a derivarse de la consulta, activando *loading* y *error*.
+**Integración con backend real**
+- Al existir el backend, apuntar `VITE_API_URL` a él y retirar `mock-server/`, `.env.mock` y las dependencias `json-server`/`concurrently` si ya no se necesitan.
+- Retirar las extensiones solo del mock: `getTlUsers`, `getTlAssignments` y `specialty` (en `academic.service.ts`).
 
 **Contratos por confirmar con backend**
-- Si `POST /cohorts` acepta fase y estado, y si `POST /academic-groups` acepta `specialty` (y con qué formato: texto libre o códigos como `NODE_NEST_AM`).
-- El contrato **no define** endpoints para: listar TLs candidatos, listar las asignaciones de un grupo ni contar integrantes. Hoy esos datos solo existen en mocks.
+- Si `POST /cohorts` acepta fase y estado, y si `POST /academic-groups` acepta `specialty` (y con qué formato).
+- El contrato **no define** endpoints para: listar TLs candidatos, listar asignaciones ni contar integrantes. Hoy esos datos solo los sirve el mock.
 - Los cuerpos de respuesta de `GET` no están especificados; `Cohort` y `AcademicGroup` siguen los campos del JSON.
 
 **Autorización (HU-07)**
@@ -188,7 +193,8 @@ src/modules/administration/
 - El botón de cerrar del aviso queda inerte mientras haya un modal abierto (el aviso se descarta solo a los 5 s). Deducido por hit-testing; no se probó el clic directo.
 - Con interacción sintética (sin gesto real), Chrome cerró dos diálogos apilados con un solo Escape. Con clics reales de ratón no se reprodujo.
 - Los logos pesan ~670–700 KB cada uno (sin optimizar por decisión explícita).
-- Dos copias del JSON (raíz, sin versionar, y `mocks/`) hasta decidir cuál se conserva.
+- `academic-data.json` (raíz) queda sin uso por el código (solo documentación): era la fuente original del seed. Se recomienda eliminarlo en una tarea aparte, al igual que decidir si se mantiene el `.env.mock`.
+- El mock no valida permisos (cualquiera puede escribir) y no es apto para escrituras concurrentes.
 - `DESIGN_SYSTEM.md` aún no lista `Modal` ni `Select` entre los primitivos.
 - `MainLayout` tiene el mismo problema del drawer al redimensionar y colores fijos que rompen el modo oscuro (fuera del alcance de esta HU).
 
@@ -213,6 +219,9 @@ src/modules/administration/
 - Modales: reemplazo desde el detalle de cohorte, apilado de asignación sobre grupo, Escape cierra solo el diálogo superior, fondo inerte, errores de validación y aviso de duplicado.
 - Filtros y contadores; toast visible sobre el modal sin cerrarlo; drawer móvil (abrir, Escape, navegar, redimensionar a escritorio).
 - Temas claro y oscuro (valores computados contra tokens y contraste > 4,5), móvil de 390 px sin desbordamiento horizontal y cero errores de consola.
+- **API simulada (JSON Server):** crear cohorte (persiste tras recargar), editar fechas, crear grupo, asignar TL (contador 9 → 10), aviso local de duplicado (grupo + TL), error 409 del servidor con toast y modal abierto, API caída → estado de error con «Reintentar» y recuperación, y reinicio del servidor conservando los datos. Escrituras en `db.json` no recargan Vite.
 - Permisos ADMIN/TL/sin sesión: comprobados renderizando la página en servidor con cada rol (no desde la interfaz, que aún no permite cambiar de rol).
 
-**Lo que NO existe.** El proyecto no tiene *runner* de pruebas (ni `vitest` ni `jest`) y no hay pruebas automatizadas de la HU. Los scripts de navegador fueron temporales y **no están en el repositorio**, por lo que estas pruebas manuales no son reproducibles por el equipo tal cual.
+**Servidor simulado** (probado con `curl`): 201/200 en altas y edición válidas; 400 por campos vacíos, fechas invertidas, tipo/área inválidos, tamaños incoherentes, cuerpo JSON mal formado y usuario sin rol `TL`; 404 por cohorte/grupo/usuario inexistente; 409 por TL repetido en el grupo (también con otra área); 405 en DELETE/PUT; persistencia tras reinicio; `mock:reset` deja `db.json` idéntico al seed.
+
+**Lo que NO existe.** El proyecto no tiene *runner* de pruebas (ni `vitest` ni `jest`) y no hay pruebas automatizadas de la HU. Los scripts de `curl` y de navegador fueron temporales y **no están en el repositorio**, por lo que estas pruebas manuales no son reproducibles por el equipo tal cual.

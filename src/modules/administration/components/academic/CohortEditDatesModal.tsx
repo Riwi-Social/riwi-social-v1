@@ -13,15 +13,17 @@ interface CohortEditDatesModalProps {
   /** Cohort being edited; the modal is closed while `null`. */
   cohort: Cohort | null;
   onClose: () => void;
-  /** Receives the cohort id and validated dates. No persistence here. */
+  /** Receives the cohort id and validated dates. The parent persists it. */
   onSubmit: (cohortId: string, values: CohortDatesFormValues) => void;
+  /** Request in flight: disables the form actions. */
+  isSubmitting?: boolean;
 }
 
 /**
  * "Editar cohorte": the only editable data are the dates (`PATCH /cohorts/:id`),
  * including cohorts already in progress.
  */
-export function CohortEditDatesModal({ cohort, onClose, onSubmit }: CohortEditDatesModalProps) {
+export function CohortEditDatesModal({ cohort, onClose, onSubmit, isSubmitting = false }: CohortEditDatesModalProps) {
   return (
     <Modal open={cohort !== null} onClose={onClose} title="Editar cohorte">
       {cohort ? (
@@ -30,6 +32,7 @@ export function CohortEditDatesModal({ cohort, onClose, onSubmit }: CohortEditDa
           cohort={cohort}
           onCancel={onClose}
           onSubmit={(values) => onSubmit(cohort.id, values)}
+          isSubmitting={isSubmitting}
         />
       ) : null}
     </Modal>
@@ -40,10 +43,12 @@ function EditDatesForm({
   cohort,
   onCancel,
   onSubmit,
+  isSubmitting,
 }: {
   cohort: Cohort;
   onCancel: () => void;
   onSubmit: (values: CohortDatesFormValues) => void;
+  isSubmitting: boolean;
 }) {
   const { values, errors, setField, handleSubmit } = useValidatedForm<CohortDatesFormValues>(
     {
@@ -75,7 +80,7 @@ function EditDatesForm({
           error={errors.endDate}
         />
       </div>
-      <FormActions submitLabel="Guardar cambios" onCancel={onCancel} />
+      <FormActions submitLabel="Guardar cambios" onCancel={onCancel} isSubmitting={isSubmitting} />
     </form>
   );
 }

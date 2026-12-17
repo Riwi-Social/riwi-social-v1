@@ -9,18 +9,20 @@ const INITIAL_VALUES: CohortFormValues = { name: '', startDate: '', endDate: '' 
 interface CohortFormModalProps {
   open: boolean;
   onClose: () => void;
-  /** Receives validated form values. The parent decides what to do (no persistence here). */
+  /** Receives validated form values. The parent persists it through the service layer. */
   onSubmit: (values: CohortFormValues) => void;
+  /** Request in flight: disables the form actions. */
+  isSubmitting?: boolean;
 }
 
 /**
  * "Crear cohorte". Only name and dates: the contract of `POST /cohorts` does not
  * confirm that phase or status can be sent on creation.
  */
-export function CohortFormModal({ open, onClose, onSubmit }: CohortFormModalProps) {
+export function CohortFormModal({ open, onClose, onSubmit, isSubmitting = false }: CohortFormModalProps) {
   return (
     <Modal open={open} onClose={onClose} title="Crear cohorte">
-      <CohortForm onCancel={onClose} onSubmit={onSubmit} />
+      <CohortForm onCancel={onClose} onSubmit={onSubmit} isSubmitting={isSubmitting} />
     </Modal>
   );
 }
@@ -28,9 +30,11 @@ export function CohortFormModal({ open, onClose, onSubmit }: CohortFormModalProp
 function CohortForm({
   onCancel,
   onSubmit,
+  isSubmitting,
 }: {
   onCancel: () => void;
   onSubmit: (values: CohortFormValues) => void;
+  isSubmitting: boolean;
 }) {
   const { values, errors, setField, handleSubmit } = useValidatedForm(
     INITIAL_VALUES,
@@ -65,7 +69,7 @@ function CohortForm({
           />
         </div>
       </div>
-      <FormActions submitLabel="Crear cohorte" onCancel={onCancel} />
+      <FormActions submitLabel="Crear cohorte" onCancel={onCancel} isSubmitting={isSubmitting} />
     </form>
   );
 }

@@ -82,9 +82,25 @@ export interface AcademicGroupView extends AcademicGroup {
   specialty: string;
 }
 
+/** TL user as returned by the mock-only `GET /users?role=TL`. Not in the contract. */
+export interface TlUserRecord {
+  id: string;
+  fullName: string;
+  email: string;
+  tlArea: TlArea | null;
+}
+
+/** Assignment record as returned by the mock-only `GET /academic-group-tls`. Not in the contract. */
+export interface TlAssignmentRecord {
+  id: string;
+  academicGroupId: string;
+  tlId: string;
+  area: TlArea;
+}
+
 /**
  * TL-to-group assignment as rendered by the UI. The contract has no read
- * endpoint for assignments or TLs: this data only exists in mocks.
+ * endpoint for assignments or TLs: this data is served only by the JSON Server mock.
  */
 export interface TlAssignmentView {
   groupId: string;

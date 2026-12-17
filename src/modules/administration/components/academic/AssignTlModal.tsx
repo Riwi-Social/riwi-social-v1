@@ -21,13 +21,15 @@ interface AssignTlModalProps {
   groups: readonly AcademicGroupView[];
   cohorts: readonly Cohort[];
   tlCandidates: readonly TlCandidate[];
-  /** Existing assignments, only used for a local duplicate warning. */
+  /** Existing assignments, used for the local duplicate warning (group + TL). */
   assignments: readonly TlAssignmentView[];
   /** Group preselected when opened from a group. */
   defaultGroupId?: string;
   onClose: () => void;
-  /** Receives validated values. The parent decides what to do (no persistence here). */
+  /** Receives validated values. The parent persists them through the service layer. */
   onSubmit: (values: AssignTlFormValues) => void;
+  /** Request in flight: disables the form actions. */
+  isSubmitting?: boolean;
 }
 
 /**
@@ -43,6 +45,7 @@ export function AssignTlModal({
   defaultGroupId = '',
   onClose,
   onSubmit,
+  isSubmitting = false,
 }: AssignTlModalProps) {
   return (
     <Modal open={open} onClose={onClose} title="Asignar Team Leader">
@@ -54,6 +57,7 @@ export function AssignTlModal({
         defaultGroupId={defaultGroupId}
         onCancel={onClose}
         onSubmit={onSubmit}
+        isSubmitting={isSubmitting}
       />
     </Modal>
   );
@@ -67,6 +71,7 @@ function AssignTlForm({
   defaultGroupId,
   onCancel,
   onSubmit,
+  isSubmitting = false,
 }: Omit<AssignTlModalProps, 'open' | 'onClose'> & {
   defaultGroupId: string;
   onCancel: () => void;
@@ -116,7 +121,7 @@ function AssignTlForm({
           error={errors.area}
         />
       </div>
-      <FormActions submitLabel="Asignar" onCancel={onCancel} />
+      <FormActions submitLabel="Asignar" onCancel={onCancel} isSubmitting={isSubmitting} />
     </form>
   );
 }

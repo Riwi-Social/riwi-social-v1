@@ -133,27 +133,25 @@ function compact<T>(errors: Partial<Record<keyof T, string | undefined>>): FormE
 
 /**
  * "Asignar Team Leader" form: group, TL and area are required.
- * `existingAssignments` only feeds a local, UI-level warning about an assignment
- * that is already listed; it is not a backend rule.
+ * `existingAssignments` feeds a local warning for a TL already assigned to the group
+ * (duplicate key = group + TL, whatever the area). The server enforces it too (409).
  */
 export function validateAssignTlForm(
   values: AssignTlFormValues,
-  existingAssignments: readonly Pick<TlAssignmentView, 'groupId' | 'tlId' | 'area'>[] = [],
+  existingAssignments: readonly Pick<TlAssignmentView, 'groupId' | 'tlId'>[] = [],
 ): FormErrors<AssignTlFormValues> {
   const isDuplicate =
     values.groupId !== '' &&
     values.tlId !== '' &&
-    values.area !== '' &&
     existingAssignments.some(
-      (item) =>
-        item.groupId === values.groupId && item.tlId === values.tlId && item.area === values.area,
+      (item) => item.groupId === values.groupId && item.tlId === values.tlId,
     );
 
   return compact<AssignTlFormValues>({
     groupId: validateRequiredText(values.groupId, 'Selecciona un grupo.'),
-    tlId: validateRequiredText(values.tlId, 'Selecciona un Team Leader.'),
-    area:
-      validateRequiredText(values.area, 'Selecciona un área.') ??
-      (isDuplicate ? 'Este Team Leader ya tiene esa área asignada en el grupo.' : undefined),
+    tlId:
+      validateRequiredText(values.tlId, 'Selecciona un Team Leader.') ??
+      (isDuplicate ? 'Este Team Leader ya está asignado a este grupo.' : undefined),
+    area: validateRequiredText(values.area, 'Selecciona un área.'),
   });
 }

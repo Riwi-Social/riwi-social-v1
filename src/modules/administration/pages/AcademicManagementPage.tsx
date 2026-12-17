@@ -5,7 +5,7 @@ import { useAuthStore } from '@/store/auth.store';
 import { useUiStore } from '@/store/ui.store';
 import { AcademicGroupCard } from '../components/academic/AcademicGroupCard';
 import { AcademicGroupFormModal } from '../components/academic/AcademicGroupFormModal';
-import { AcademicListState, type AcademicListStatus } from '../components/academic/AcademicListState';
+import { AcademicListState } from '../components/academic/AcademicListState';
 import {
   AcademicGroupCardSkeleton,
   CohortCardSkeleton,
@@ -19,21 +19,22 @@ import { CohortFormModal } from '../components/academic/CohortFormModal';
 import { GroupTlModal } from '../components/academic/GroupTlModal';
 import { TlAssignmentsTable } from '../components/academic/TlAssignmentsTable';
 import { PageHeader } from '../components/shell/PageHeader';
+import { useAcademicData } from '../hooks/useAcademicData';
 import {
-  MOCK_COHORTS,
-  MOCK_GROUP_VIEWS,
-  MOCK_TL_ASSIGNMENTS,
-  MOCK_TL_CANDIDATES,
-} from '../mocks/academic.mocks';
+  useAssignTl,
+  useCreateAcademicGroup,
+  useCreateCohort,
+  useUpdateCohortDates,
+} from '../hooks/useAcademicMutations';
+import type { TlArea } from '@/shared/types/api.types';
 import type { AcademicGroupView, Cohort } from '../types/academic.types';
-import { formatAssignmentCount, formatGroupCount, GROUP_TYPE_LABELS, GROUP_TYPES } from '../utils/academic-format';
-
-/* ---- Data source: mocks only. Replace with TanStack Query hooks when the API is integrated. ---- */
-const cohorts = MOCK_COHORTS;
-const groups = MOCK_GROUP_VIEWS;
-const assignments = MOCK_TL_ASSIGNMENTS;
-const tlCandidates = MOCK_TL_CANDIDATES;
-const DATA_STATUS: AcademicListStatus = 'ready';
+import {
+  formatAssignmentCount,
+  formatGroupCount,
+  fromDateInputValue,
+  GROUP_TYPE_LABELS,
+  GROUP_TYPES,
+} from '../utils/academic-format';
 
 const ALL = 'ALL';
 
@@ -42,15 +43,39 @@ const TYPE_FILTER_OPTIONS: SelectOption[] = [
   ...GROUP_TYPES.map((type) => ({ value: type, label: GROUP_TYPE_LABELS[type] })),
 ];
 
-const NOT_PERSISTED_NOTICE = 'Los cambios aún no se guardan: falta conectar el backend.';
+const ERROR_FALLBACK = 'No se pudo completar la operación. Inténtalo de nuevo.';
+
+/** 403 already shows its own toast in the API client; avoid showing two. */
+const isForbidden = (error: unknown) =>
+  typeof error === 'object' && error !== null && (error as { statusCode?: number }).statusCode === 403;
 
 /**
  * Academic management (HU-06): cohorts, clans/routes and Team Leader assignments.
- * UI only: no persistence and no HTTP. Submitting a form validates it and shows a notice.
+ * Data comes from TanStack Query hooks (service layer → API client). Forms validate locally,
+ * then persist; dialogs close only when the request succeeds.
  */
 export function AcademicManagementPage() {
   const user = useAuthStore((state) => state.user);
   const showToast = useUiStore((state) => state.showToast);
+  const { status: dataStatus, cohorts, groups, tlCandidates, assignments, retry } = useAcademicData();
+
+  const createCohort = useCreateCohort();
+  const updateCohortDates = useUpdateCohortDates();
+  const createGroup = useCreateAcademicGroup();
+  const assignTl = useAssignTl();
+
+  /** Runs a mutation: success toast + `onDone` (close), or error toast keeping the dialog open. */
+  const run = async (action: () => Promise<unknown>, successMessage: string, onDone: () => void) => {
+    try {
+      await action();
+      onDone();
+      showToast(successMessage, 'success');
+    } catch (error) {
+      if (!isForbidden(error)) {
+        showToast(error instanceof Error && error.message ? error.message : ERROR_FALLBACK, 'error');
+      }
+    }
+  };
 
   // ADMIN manages. TL is read-only (contract: only ADMIN mutates; TL can read).
   // With no session yet (auth is HU-07) the admin view is shown so the screen can be developed.
@@ -65,7 +90,7 @@ export function AcademicManagementPage() {
       { value: ALL, label: 'Todas las cohortes' },
       ...cohorts.map((cohort) => ({ value: cohort.id, label: cohort.name })),
     ],
-    [],
+    [cohorts],
   );
 
   const filteredGroups = useMemo(
@@ -75,24 +100,24 @@ export function AcademicManagementPage() {
           (cohortFilter === ALL || group.cohortId === cohortFilter) &&
           (typeFilter === ALL || group.type === typeFilter),
       ),
-    [cohortFilter, typeFilter],
+    [groups, cohortFilter, typeFilter],
   );
 
   /* ------------------------- Derived data & counters ------------------------ */
-  const cohortNameById = useMemo(() => new Map(cohorts.map((c) => [c.id, c.name])), []);
+  const cohortNameById = useMemo(() => new Map(cohorts.map((c) => [c.id, c.name])), [cohorts]);
 
   const groupCountByCohort = useMemo(() => {
     const counts = new Map<string, number>();
     for (const group of groups) counts.set(group.cohortId, (counts.get(group.cohortId) ?? 0) + 1);
     return counts;
-  }, []);
+  }, [groups]);
 
   // Same rule used by the table: only assignments that point to an existing group.
   // The counter and the table share this list so they can never disagree.
   const visibleAssignments = useMemo(() => {
     const knownGroupIds = new Set(groups.map((group) => group.id));
     return assignments.filter((item) => knownGroupIds.has(item.groupId));
-  }, []);
+  }, [groups, assignments]);
 
   /* ------------------------------ Dialog state ------------------------------ */
   const [createCohortOpen, setCreateCohortOpen] = useState(false);
@@ -164,7 +189,8 @@ export function AcademicManagementPage() {
           Cohortes <span className="ml-1 text-sm font-medium text-fg-muted">{cohorts.length}</span>
         </h2>
         <AcademicListState
-          status={DATA_STATUS}
+          status={dataStatus}
+          onRetry={retry}
           isEmpty={cohorts.length === 0}
           skeleton={<CardGrid>{[0, 1, 2].map((i) => <CohortCardSkeleton key={i} />)}</CardGrid>}
           emptyTitle="Aún no hay cohortes"
@@ -218,7 +244,8 @@ export function AcademicManagementPage() {
         </div>
 
         <AcademicListState
-          status={DATA_STATUS}
+          status={dataStatus}
+          onRetry={retry}
           isEmpty={filteredGroups.length === 0}
           skeleton={<CardGrid>{[0, 1, 2].map((i) => <AcademicGroupCardSkeleton key={i} />)}</CardGrid>}
           emptyTitle={groups.length === 0 ? 'Aún no hay clanes ni rutas' : 'Ningún grupo coincide con los filtros'}
@@ -280,7 +307,8 @@ export function AcademicManagementPage() {
         </div>
 
         <AcademicListState
-          status={DATA_STATUS}
+          status={dataStatus}
+          onRetry={retry}
           isEmpty={visibleAssignments.length === 0}
           skeleton={<TlTableSkeleton />}
           emptyTitle="Aún no hay asignaciones"
@@ -294,10 +322,19 @@ export function AcademicManagementPage() {
       <CohortFormModal
         open={createCohortOpen}
         onClose={() => setCreateCohortOpen(false)}
-        onSubmit={(values) => {
-          setCreateCohortOpen(false);
-          showToast(`Cohorte «${values.name.trim()}» validada. ${NOT_PERSISTED_NOTICE}`, 'info');
-        }}
+        isSubmitting={createCohort.isPending}
+        onSubmit={(values) =>
+          run(
+            () =>
+              createCohort.mutateAsync({
+                name: values.name.trim(),
+                startDate: fromDateInputValue(values.startDate),
+                endDate: fromDateInputValue(values.endDate),
+              }),
+            `Cohorte «${values.name.trim()}» creada.`,
+            () => setCreateCohortOpen(false),
+          )
+        }
       />
 
       <CohortDetailsModal
@@ -313,11 +350,21 @@ export function AcademicManagementPage() {
       <CohortEditDatesModal
         cohort={editingCohort}
         onClose={() => setEditingCohort(null)}
-        onSubmit={() => {
-          const name = editingCohort?.name ?? 'la cohorte';
-          setEditingCohort(null);
-          showToast(`Fechas de ${name} validadas. ${NOT_PERSISTED_NOTICE}`, 'info');
-        }}
+        isSubmitting={updateCohortDates.isPending}
+        onSubmit={(cohortId, values) =>
+          run(
+            () =>
+              updateCohortDates.mutateAsync({
+                cohortId,
+                payload: {
+                  startDate: fromDateInputValue(values.startDate),
+                  endDate: fromDateInputValue(values.endDate),
+                },
+              }),
+            `Fechas de ${editingCohort?.name ?? 'la cohorte'} actualizadas.`,
+            () => setEditingCohort(null),
+          )
+        }
       />
 
       <AcademicGroupFormModal
@@ -325,10 +372,23 @@ export function AcademicManagementPage() {
         cohorts={cohorts}
         defaultCohortId={groupForm?.defaultCohortId}
         onClose={() => setGroupForm(null)}
-        onSubmit={(values) => {
-          setGroupForm(null);
-          showToast(`Grupo «${values.name.trim()}» validado. ${NOT_PERSISTED_NOTICE}`, 'info');
-        }}
+        isSubmitting={createGroup.isPending}
+        onSubmit={(values) =>
+          run(
+            () =>
+              createGroup.mutateAsync({
+                name: values.name.trim(),
+                type: values.type,
+                cohortId: values.cohortId,
+                minTeamSize: Number(values.minTeamSize),
+                maxTeamSize: Number(values.maxTeamSize),
+                // Mock-only field; not part of the contract payload type.
+                specialty: values.specialty.trim(),
+              }),
+            `Grupo «${values.name.trim()}» creado.`,
+            () => setGroupForm(null),
+          )
+        }
       />
 
       <GroupTlModal
@@ -350,10 +410,18 @@ export function AcademicManagementPage() {
         assignments={visibleAssignments}
         defaultGroupId={assignForm?.defaultGroupId}
         onClose={() => setAssignForm(null)}
-        onSubmit={() => {
-          setAssignForm(null);
-          showToast(`Asignación de Team Leader validada. ${NOT_PERSISTED_NOTICE}`, 'info');
-        }}
+        isSubmitting={assignTl.isPending}
+        onSubmit={(values) =>
+          run(
+            () =>
+              assignTl.mutateAsync({
+                groupId: values.groupId,
+                payload: { tlId: values.tlId, area: values.area as TlArea },
+              }),
+            'Team Leader asignado correctamente.',
+            () => setAssignForm(null),
+          )
+        }
       />
     </div>
   );
