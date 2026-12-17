@@ -19,7 +19,6 @@ const IMAGE_HEIGHT_CLASSES = {
  */
 export function RiwiLogo({
   size = 'md',
-  showTagline = false,
   inverted = false,
   className = '',
 }: RiwiLogoProps) {
@@ -35,16 +34,6 @@ export function RiwiLogo({
           <img src={logoDark} alt="Riwi Social" className={`${imgClass} hidden dark:block`} />
         </>
       )}
-
-      {showTagline ? (
-        <span
-          className={`mt-1.5 text-[10px] font-semibold tracking-[0.18em] uppercase ${
-            inverted ? 'text-white/75 dark:text-fg-muted' : 'text-fg-muted'
-          }`}
-        >
-          Conecta · Crea · Crece
-        </span>
-      ) : null}
     </div>
   );
 }
