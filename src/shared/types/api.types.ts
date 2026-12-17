@@ -36,3 +36,20 @@ export interface ApiErrorPayload {
   message: string | string[];
   error?: string;
 }
+
+export type StorageUploadFolder = 'avatars' | 'posts';
+export type AllowedImageMimeType = 'image/jpeg' | 'image/png' | 'image/webp';
+
+export interface PresignedUrlRequest {
+  fileName: string;
+  contentType: AllowedImageMimeType;
+  fileSize: number;
+  folder?: StorageUploadFolder;
+}
+
+export interface PresignedUrlResponse {
+  uploadUrl: string;
+  key: string;
+  optimizedKey?: string;
+  publicUrl?: string;
+}
