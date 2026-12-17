@@ -1,32 +1,69 @@
-
 import profileMock from '../mocks/profile.mock.json';
 
-import type { UserProfile } from '../types/profile.types';
+import type { AuthUser } from '@/shared/types/api.types';
+
+import type {
+  ProfileDetails,
+  UpdateMyProfilePayload,
+  UserProfile,
+} from '../types/profile.types';
 
 /**
- * Handles profile data requests using local mock data.
+ * Extended profile data not available in the auth session (bio, skills,
+ * links, activity). Kept in memory so edits persist while the backend
+ * endpoint (PATCH /api/v1/users/me) is not available.
+ */
+let detailsStore: ProfileDetails = {
+  bio_es: profileMock.bio_es,
+  bio_en: profileMock.bio_en,
+  location: profileMock.location,
+  cohort: profileMock.cohort,
+  clan: profileMock.clan,
+  github_url: profileMock.github_url,
+  linkedin_url: profileMock.linkedin_url,
+  skills: profileMock.skills,
+  recent_activity: profileMock.recent_activity,
+};
+
+/**
+ * Builds the profile view model. Identity fields come from the authenticated
+ * user (auth.store); the rest comes from the extended details.
+ */
+function buildProfile(user: AuthUser, details: ProfileDetails): UserProfile {
+  return {
+    ...details,
+    id: user.id,
+    full_name: user.fullName,
+    role: user.role,
+    email: user.email,
+    avatar_url: user.avatarUrl,
+  };
+}
+
+/**
+ * Handles profile data requests (mock-backed until the API is ready).
  */
 export const profileService = {
   /**
-   * Retrieves a user's technical profile by their ID.
+   * Retrieves the technical profile of the authenticated user.
    *
-   * @param userId - The unique identifier of the user.
-   * @returns The requested user's technical profile.
+   * @param user - The authenticated user taken from auth.store.
    */
-  getProfile: async (userId: string): Promise<UserProfile> => {
-    if (profileMock.id !== userId) {
-      throw new Error('Profile not found');
-    }
-
-    return profileMock as UserProfile;
-  },
+  getProfile: async (user: AuthUser): Promise<UserProfile> => buildProfile(user, detailsStore),
 
   /**
-   * Simulates updating the authenticated user's technical profile.
+   * Updates the authenticated user's technical profile.
    *
-   * @returns The current mock profile.
+   * @param user - The authenticated user taken from auth.store.
+   * @param payload - Fields to update.
    */
-  updateMyProfile: async (): Promise<UserProfile> => {
-    return profileMock as UserProfile;
+  updateMyProfile: async (
+    user: AuthUser,
+    payload: UpdateMyProfilePayload,
+  ): Promise<UserProfile> => {
+    const { avatar_url: _avatar, ...changes } = payload;
+    void _avatar;
+    detailsStore = { ...detailsStore, ...changes } as ProfileDetails;
+    return buildProfile(user, detailsStore);
   },
 };

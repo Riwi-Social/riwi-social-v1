@@ -18,12 +18,7 @@ import { ProfileSkills } from '../components/ProfileSkills';
 export function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
 
-  const {
-    data: profile,
-    isLoading,
-    isError,
-    refetch,
-  } = useProfile('user-001');
+  const { data: profile, isLoading, isError, refetch } = useProfile();
 
   if (isLoading) {
     return (

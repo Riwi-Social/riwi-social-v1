@@ -23,6 +23,21 @@ export interface ProfileActivity {
 }
 
 /**
+ * Extended profile data that is not part of the authenticated session.
+ */
+export interface ProfileDetails {
+  bio_es: string;
+  bio_en: string | null;
+  github_url: string | null;
+  linkedin_url: string | null;
+  skills: ProfileSkill[];
+  location?: string | null;
+  cohort?: string | null;
+  clan?: string | null;
+  recent_activity?: ProfileActivity[];
+}
+
+/**
  * Represents the technical profile returned by:
  * GET /api/v1/users/:id
  */

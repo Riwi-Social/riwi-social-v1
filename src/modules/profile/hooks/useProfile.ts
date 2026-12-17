@@ -1,5 +1,6 @@
-
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { useAuthStore } from '@/store/auth.store';
 
 import { profileService } from '../services/profile.service';
 import type { UpdateMyProfilePayload } from '../types/profile.types';
@@ -13,28 +14,30 @@ export const PROFILE_QUERY_KEYS = {
 };
 
 /**
- * Retrieves a user's technical profile.
- *
- * @param userId - The unique identifier of the user.
+ * Retrieves the technical profile of the authenticated user.
+ * Identity data is read from auth.store.
  */
-export function useProfile(userId: string) {
+export function useProfile() {
+  const user = useAuthStore((state) => state.user);
+
   return useQuery({
-    queryKey: PROFILE_QUERY_KEYS.detail(userId),
-    queryFn: () => profileService.getProfile(userId),
-    enabled: Boolean(userId),
+    queryKey: PROFILE_QUERY_KEYS.detail(user?.id ?? ''),
+    queryFn: () => profileService.getProfile(user!),
+    enabled: Boolean(user),
   });
 }
 
 /**
- * Simulates updating the user's technical profile.
+ * Updates the authenticated user's technical profile.
  */
 export function useUpdateMyProfile() {
   const queryClient = useQueryClient();
+  const user = useAuthStore((state) => state.user);
 
   return useMutation({
     mutationFn: (payload: UpdateMyProfilePayload) => {
-      void payload;
-      return profileService.updateMyProfile();
+      if (!user) throw new Error('Not authenticated');
+      return profileService.updateMyProfile(user, payload);
     },
 
     onSuccess: (updatedProfile) => {
@@ -42,10 +45,6 @@ export function useUpdateMyProfile() {
         PROFILE_QUERY_KEYS.detail(updatedProfile.id),
         updatedProfile,
       );
-
-      queryClient.invalidateQueries({
-        queryKey: PROFILE_QUERY_KEYS.all,
-      });
     },
   });
 }
