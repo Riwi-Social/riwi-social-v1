@@ -37,19 +37,22 @@ export interface ApiErrorPayload {
   error?: string;
 }
 
-export type StorageUploadFolder = 'avatars' | 'posts';
+export type StorageUploadContext = 'avatar' | 'post';
 export type AllowedImageMimeType = 'image/jpeg' | 'image/png' | 'image/webp';
 
 export interface PresignedUrlRequest {
   fileName: string;
-  contentType: AllowedImageMimeType;
+  mimeType: AllowedImageMimeType;
   fileSize: number;
-  folder?: StorageUploadFolder;
+  context?: StorageUploadContext;
 }
 
 export interface PresignedUrlResponse {
   uploadUrl: string;
+  method: 'PUT';
   key: string;
-  optimizedKey?: string;
-  publicUrl?: string;
+  optimizedKey: string;
+  optimizedUrl: string | null;
+  expiresIn: number;
+  maxFileSizeBytes: number;
 }

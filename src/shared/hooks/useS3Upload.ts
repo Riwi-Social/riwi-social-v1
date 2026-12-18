@@ -3,7 +3,7 @@ import { ApiClientError } from '@/services/api/api-client';
 import { storageService } from '@/services/api/storage.service';
 import type {
   AllowedImageMimeType,
-  StorageUploadFolder,
+  StorageUploadContext,
 } from '@/shared/types/api.types';
 
 const ALLOWED_IMAGE_TYPES: readonly AllowedImageMimeType[] = [
@@ -17,15 +17,14 @@ const DEFAULT_MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 export type UploadStatus = 'idle' | 'requesting-url' | 'uploading' | 'success' | 'error';
 
 export interface S3UploadResult {
-  /** Optimized WebP key when provided by backend, otherwise the raw S3 object key. */
   key: string;
   rawKey: string;
-  publicUrl: string | null;
+  optimizedUrl: string | null;
   previewUrl: string;
 }
 
 export interface UseS3UploadOptions {
-  folder?: StorageUploadFolder;
+  context?: StorageUploadContext;
   maxSizeBytes?: number;
   allowedTypes?: readonly AllowedImageMimeType[];
   onSuccess?: (result: S3UploadResult) => void;
@@ -80,12 +79,12 @@ function putFileToPresignedUrl(
 }
 
 /**
- * Direct-to-S3 image upload hook using backend presigned URLs (HU-05 / ADR-06).
+ * Direct-to-S3 image upload hook aligned with backend POST /api/v1/storage/presigned-url (HU-05 / ADR-06).
  * Validates MIME type and size, provides a local object URL preview, and tracks upload progress.
  */
 export function useS3Upload(options: UseS3UploadOptions = {}) {
   const {
-    folder = 'posts',
+    context = 'post',
     maxSizeBytes = DEFAULT_MAX_SIZE_BYTES,
     allowedTypes = ALLOWED_IMAGE_TYPES,
     onSuccess,
@@ -96,7 +95,7 @@ export function useS3Upload(options: UseS3UploadOptions = {}) {
   const [progress, setProgress] = useState(0);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [uploadedKey, setUploadedKey] = useState<string | null>(null);
-  const [publicUrl, setPublicUrl] = useState<string | null>(null);
+  const [optimizedUrl, setOptimizedUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const previewUrlRef = useRef<string | null>(null);
@@ -146,7 +145,7 @@ export function useS3Upload(options: UseS3UploadOptions = {}) {
     revokeCurrentPreview();
     setPreviewUrl(null);
     setUploadedKey(null);
-    setPublicUrl(null);
+    setOptimizedUrl(null);
     setError(null);
     setProgress(0);
     setStatus('idle');
@@ -170,7 +169,7 @@ export function useS3Upload(options: UseS3UploadOptions = {}) {
 
       setPreviewUrl(nextPreviewUrl);
       setUploadedKey(null);
-      setPublicUrl(null);
+      setOptimizedUrl(null);
       setError(null);
       setProgress(0);
       setStatus('requesting-url');
@@ -182,9 +181,9 @@ export function useS3Upload(options: UseS3UploadOptions = {}) {
 
         const presigned = await storageService.getPresignedUrl({
           fileName: file.name,
-          contentType: file.type,
+          mimeType: file.type,
           fileSize: file.size,
-          folder,
+          context,
         });
 
         setStatus('uploading');
@@ -199,17 +198,17 @@ export function useS3Upload(options: UseS3UploadOptions = {}) {
         );
 
         abortUploadRef.current = null;
-        const resolvedKey = presigned.optimizedKey ?? presigned.key;
-        const resolvedPublicUrl = presigned.publicUrl ?? null;
+        const resolvedKey = presigned.optimizedKey;
+        const resolvedOptimizedUrl = presigned.optimizedUrl ?? null;
 
         setUploadedKey(resolvedKey);
-        setPublicUrl(resolvedPublicUrl);
+        setOptimizedUrl(resolvedOptimizedUrl);
         setStatus('success');
 
         const result: S3UploadResult = {
           key: resolvedKey,
           rawKey: presigned.key,
-          publicUrl: resolvedPublicUrl,
+          optimizedUrl: resolvedOptimizedUrl,
           previewUrl: nextPreviewUrl,
         };
         onSuccess?.(result);
@@ -236,7 +235,7 @@ export function useS3Upload(options: UseS3UploadOptions = {}) {
         return null;
       }
     },
-    [allowedTypes, folder, onError, onSuccess, revokeCurrentPreview, validateFile],
+    [allowedTypes, context, onError, onSuccess, revokeCurrentPreview, validateFile],
   );
 
   return {
@@ -248,7 +247,7 @@ export function useS3Upload(options: UseS3UploadOptions = {}) {
     progress,
     previewUrl,
     uploadedKey,
-    publicUrl,
+    optimizedUrl,
     error,
     isUploading: status === 'requesting-url' || status === 'uploading',
   };
