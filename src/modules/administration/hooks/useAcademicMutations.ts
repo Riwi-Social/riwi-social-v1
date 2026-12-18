@@ -3,9 +3,10 @@ import {
   assignTl,
   createAcademicGroup,
   createCohort,
-  updateCohortDates,
+  updateCohort,
+  type UpdateCohortRequest,
 } from '../services/academic.service';
-import type { AssignTlPayload, UpdateCohortPayload } from '../types/academic.types';
+import type { AssignTlPayload } from '../types/academic.types';
 import { academicKeys } from './academicQueryKeys';
 
 /** Each mutation invalidates the queries it affects, so the screen refetches fresh data. */
@@ -18,11 +19,11 @@ export function useCreateCohort() {
   });
 }
 
-export function useUpdateCohortDates() {
+export function useUpdateCohort() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ cohortId, payload }: { cohortId: string; payload: UpdateCohortPayload }) =>
-      updateCohortDates(cohortId, payload),
+    mutationFn: ({ cohortId, payload }: { cohortId: string; payload: UpdateCohortRequest }) =>
+      updateCohort(cohortId, payload),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: academicKeys.cohorts() }),
   });
 }

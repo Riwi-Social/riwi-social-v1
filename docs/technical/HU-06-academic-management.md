@@ -19,9 +19,9 @@
 | Crear cohortes (`endDate >= startDate`) | `POST /cohorts` |
 | Ajustar fechas de cohortes, incluso activas | `PATCH /cohorts/:id` |
 | Listar cohortes | `GET /cohorts` (`ADMIN`, `TL`) |
-| Crear grupos `CLAN`/`ROUTE` (`maxTeamSize >= minTeamSize`) | `POST /academic-groups` |
+| Crear grupos `CLAN`/`ROUTE` (salones completos; sin tamaños de equipo) | `POST /academic-groups` |
 | Listar grupos | `GET /academic-groups` |
-| Asignar TL a un grupo por área | `POST /academic-groups/:id/tls` |
+| Asignar TL a un grupo (su especialidad sale de su perfil) | `POST /academic-groups/:id/tls` |
 | Solo `ADMIN` crea o modifica | — |
 
 **Fuera de alcance** (otras HU): graduar cohortes (`POST /cohorts/:id/graduate`, HU-12), usuarios/CSV (HU-08), moderación (HU-18), login/logout (HU-07), notificaciones (HU-26).
@@ -35,14 +35,15 @@ Todo vive en `/admin/academic`. Los datos vienen de la API simulada (sección 4)
 | Funcionalidad | Estado | Detalle |
 | :--- | :---: | :--- |
 | Visualización de cohortes | ✅ | Tarjetas con estado (Activa/Finalizada), fase, nº de grupos y fechas de inicio/fin. |
-| Visualización de clanes y rutas | ✅ | Tarjetas con tipo, cohorte, especialidad, equipo mín./máx. y Team Leaders con su área. |
+| Visualización de clanes y rutas | ✅ | Tarjetas con tipo, cohorte, especialidad, nº de **Coders** y nº de **Team Leaders asignados**. |
 | Filtros y contadores | ✅ | Filtros por cohorte y tipo; contador de grupos (sigue el filtro), de cohortes y de asignaciones (ver abajo). |
-| Asignaciones de Team Leaders | ✅ | Tabla de solo lectura *Team Leader / Área / Grupo*. |
-| Detalle de cohorte y de grupo | ✅ | Modales armados con los datos de las listas (el contrato no define endpoints de detalle). |
-| Crear cohorte | ✅ | Nombre + fechas (`POST /cohorts`). Se guarda con fase `BASIC` y estado `ACTIVE` (supuesto provisional). |
-| Editar cohorte | ✅ | Solo **fechas** (`PATCH /cohorts/:id`). |
-| Crear grupo | ✅ | Nombre, cohorte, tipo, tamaños (`POST /academic-groups`). La especialidad solo la acepta el mock. |
-| Asignar Team Leader | ✅ | Grupo, TL y área (`POST /academic-groups/:id/tls`). |
+| Asignaciones de Team Leaders | ✅ | Tabla de solo lectura *Team Leader / Especialidad / Grupo*. |
+| Detalle de cohorte | ✅ | Modal armado con los datos de las listas (el contrato no define endpoints de detalle). |
+| Ver grupo | ✅ | Modal según `docs/mockups/admin/academic-management/show-group.png`: nombre, tipo, cohorte · especialidad, **Coders del grupo** (buscador por nombre, avatar, correo, estado, nº de integrantes, scroll, estados de carga/error/vacío) y, como sección secundaria, **Team Leaders asignados** con su especialidad. |
+| Crear cohorte | ✅ | Nombre + fechas (`POST /cohorts`). Se guarda con fase `BASIC` y estado `ACTIVE` (supuesto provisional); si ya hay una cohorte activa, el servidor responde 409 y el modal queda abierto con el mensaje. |
+| Editar cohorte | ✅ | **Fechas** (`PATCH /cohorts/:id`) y, solo en el mock, el **estado** (Activa/Finalizada) con la regla de una única activa. |
+| Crear grupo | ✅ | Nombre, cohorte, tipo (`POST /academic-groups`); sin tamaños de equipo. La especialidad solo la acepta el mock. |
+| Asignar Team Leader | ✅ | Solo **grupo y TL**; la especialidad aparece automáticamente, de solo lectura, desde el perfil del TL (`POST /academic-groups/:id/tls`). |
 | Permisos visuales ADMIN/TL | ✅ | Ver sección 2.1. |
 | Validaciones de formularios | ✅ | Ver sección 2.2. |
 | Estados de carga, error y vacío | ✅ | Derivados de las consultas; el error ofrece «Reintentar» (ver abajo). |
@@ -74,8 +75,8 @@ Funciones puras en [`utils/academic-validation.ts`](../../src/modules/administra
 | Formulario | Reglas |
 | :--- | :--- |
 | Crear cohorte / Editar fechas | Nombre obligatorio (solo al crear); fechas obligatorias y válidas; `fin >= inicio`. |
-| Crear grupo | Nombre, cohorte y especialidad obligatorios; tamaños enteros positivos; `máx >= mín`. |
-| Asignar TL | Grupo, TL y área obligatorios; aviso local si el TL ya está asignado al grupo (clave **grupo + TL**, sin importar el área). El mock también responde 409; no es una regla del contrato. |
+| Crear grupo | Nombre, cohorte y especialidad obligatorios. Sin tamaños: un clan/ruta es un salón completo. |
+| Asignar TL | Grupo y TL obligatorios; aviso local si el TL ya está asignado al grupo (clave **grupo + TL**). El mock también responde 409; no es una regla del contrato. |
 
 Los errores aparecen al primer envío y se actualizan al escribir (hook `useValidatedForm`).
 
@@ -92,7 +93,7 @@ src/modules/administration/
 │   ├── academic/                  # Pantalla de gestión académica
 │   │   ├── CohortCard, AcademicGroupCard, TlAssignmentsTable, TlAssignmentList
 │   │   ├── CohortFormModal, CohortEditDatesModal, CohortDetailsModal
-│   │   ├── AcademicGroupFormModal, GroupTlModal, AssignTlModal
+│   │   ├── AcademicGroupFormModal, GroupDetailsModal, AssignTlModal
 │   │   ├── AcademicListState, AcademicSkeletons   # loading / empty / error
 │   │   └── ActionLink, FormActions                # piezas auxiliares
 │   └── shell/                     # Shell administrativo
@@ -159,7 +160,9 @@ Página → hooks (TanStack Query) → academic.service.ts → apiClient → VIT
 
 1. **Tipos de contrato vs. tipos de UI.** `types/academic.types.ts` separa tres bloques: contrato (`Cohort`, `AcademicGroup`, payloads), solo UI/mock (`AcademicGroupView` con `specialty`, `TlAssignmentView`, `TlCandidate`) y estado de formularios. Así nada que el contrato no respalda se puede enviar por accidente.
 2. **No se inventan campos.** Crear cohorte **no** incluye fase ni estado, y crear grupo guarda `specialty` solo como dato de UI: el contrato no confirma que `POST` los acepte. No hay contador de "integrantes" porque el contrato no lo expone. No hay acciones de eliminar, editar grupo ni quitar TL, porque no existen endpoints.
-3. **Especialidad ≠ área del TL.** La especialidad es una etiqueta del grupo (píldora neutra); el área es el enum `TlArea` (`DEV`/`HSE`/`ENGLISH`) y se muestra como badge.
+3. **Especialidad del grupo ≠ especialidad del TL.** La del grupo es una etiqueta (píldora); la del TL es `tlArea` (`DEV`/`HSE`/`ENGLISH`), vive en su perfil, se muestra como badge y **no se elige ni cambia al asignar**.
+4. **Coders ≠ Team Leaders.** Los integrantes de un grupo son usuarios `CODER` con `academicGroupId` (relación persistente en `users`, campo que el contrato ya define); los TL se relacionan por la tabla de asignaciones. Un grupo es un salón completo: no hay tamaños mín./máx. ni límite de integrantes.
+5. **Una sola cohorte activa (nueva regla).** Aplicada en el servidor simulado (409), no solo en la UI. Para crear una cohorte activa hay que finalizar antes la vigente («Editar cohorte» → Estado). El estado editable es una extensión del mock.
 4. **`Modal` y `Select` reutilizables.**
    - `Modal` usa `<dialog>` nativo con `showModal()`: el navegador aporta el foco atrapado, el fondo inerte y Escape. Es controlado (`open`/`onClose`), monta los hijos solo cuando está abierto (los formularios arrancan limpios) y no cierra al hacer clic fuera por defecto (`closeOnBackdropClick`).
    - `Select` replica la anatomía de `Input` (etiqueta, pista, error, deshabilitado).
@@ -189,7 +192,8 @@ Página → hooks (TanStack Query) → academic.service.ts → apiClient → VIT
 - Sin logout ni contador de notificaciones (HU-26).
 
 **Otras limitaciones**
-- Los datos de ejemplo tienen la Cohorte 5 como `ACTIVE` aunque su fecha de fin (15-dic-2026) ya pasó; son datos originales del JSON.
+- Seed: para cumplir la regla de una sola activa, «Cohorte 5» (terminó el 15-dic-2026) pasó de `ACTIVE`/`ADVANCED` a `FINISHED`/`GRADUATED`; «Cohorte 6» queda activa.
+- **Diferencias con el contrato** (`contracts/api-and-events.md`, sin modificar): lista `POST /academic-groups` con `maxTeamSize >= minTeamSize` y `POST /academic-groups/:id/tls` con `{tlId, area}`; el front ya no envía tamaños ni área. Hay que reconciliarlo con backend. Tampoco existen en el contrato `GET /users?role=…`, `status` en `PATCH /cohorts` ni la regla de cohorte única (solo en el mock).
 - El botón de cerrar del aviso queda inerte mientras haya un modal abierto (el aviso se descarta solo a los 5 s). Deducido por hit-testing; no se probó el clic directo.
 - Con interacción sintética (sin gesto real), Chrome cerró dos diálogos apilados con un solo Escape. Con clics reales de ratón no se reprodujo.
 - Los logos pesan ~670–700 KB cada uno (sin optimizar por decisión explícita).
@@ -222,6 +226,8 @@ Página → hooks (TanStack Query) → academic.service.ts → apiClient → VIT
 - **API simulada (JSON Server):** crear cohorte (persiste tras recargar), editar fechas, crear grupo, asignar TL (contador 9 → 10), aviso local de duplicado (grupo + TL), error 409 del servidor con toast y modal abierto, API caída → estado de error con «Reintentar» y recuperación, y reinicio del servidor conservando los datos. Escrituras en `db.json` no recargan Vite.
 - Permisos ADMIN/TL/sin sesión: comprobados renderizando la página en servidor con cada rol (no desde la interfaz, que aún no permite cambiar de rol).
 
-**Servidor simulado** (probado con `curl`): 201/200 en altas y edición válidas; 400 por campos vacíos, fechas invertidas, tipo/área inválidos, tamaños incoherentes, cuerpo JSON mal formado y usuario sin rol `TL`; 404 por cohorte/grupo/usuario inexistente; 409 por TL repetido en el grupo (también con otra área); 405 en DELETE/PUT; persistencia tras reinicio; `mock:reset` deja `db.json` idéntico al seed.
+**Servidor simulado** (probado con `curl`): 201/200 en altas y edición válidas; 400 por campos vacíos, fechas invertidas, tipo inválido, cuerpo JSON mal formado y usuario sin rol `TL`; 404 por cohorte/grupo/usuario inexistente; 409 por TL repetido en el grupo (también con otra área); 405 en DELETE/PUT; persistencia tras reinicio; `mock:reset` deja `db.json` idéntico al seed.
+
+**Cambio funcional (coders, asignación sin área, cohorte única activa)** — `curl` y navegador (25 comprobaciones): tarjetas con Coders/Team Leaders sin tamaños; «Ver grupo» con 10 coders (búsqueda, sin coincidencias, scroll) y TL con especialidad del perfil; formulario de asignación sin «Área» y con especialidad de solo lectura que se completa al elegir el TL; duplicado grupo + TL (local y 409, también si se envía otra área); el perfil del TL no cambia; crear cohorte/reactivar/`PATCH` con otra activa → 409 con mensaje y modal abierto; finalizar la activa y crear otra → una sola «Activa»; grupo nuevo con 0 coders y estados vacíos; persistencia tras reiniciar la API; `mock:reset` idéntico al seed.
 
 **Lo que NO existe.** El proyecto no tiene *runner* de pruebas (ni `vitest` ni `jest`) y no hay pruebas automatizadas de la HU. Los scripts de `curl` y de navegador fueron temporales y **no están en el repositorio**, por lo que estas pruebas manuales no son reproducibles por el equipo tal cual.

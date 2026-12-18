@@ -8,20 +8,20 @@
  *
  * Only the rules stated by HU-06 are enforced:
  *  - Cohort: `endDate >= startDate`.
- *  - Academic group: `maxTeamSize >= minTeamSize`.
- *  - Assign TL: group, TL and area are required (+ a local duplicate warning).
+ *  - Academic group: name, cohort and specialty are required (no team-size limits: a group is a whole classroom).
+ *  - Assign TL: group and TL are required (+ a local duplicate warning).
  */
 import type {
   AcademicGroupFormValues,
   AssignTlFormValues,
   CohortDatesFormValues,
+  CohortEditFormValues,
   CohortFormValues,
   FormErrors,
   TlAssignmentView,
 } from '../types/academic.types';
 
 const DATE_INPUT_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const POSITIVE_INTEGER_PATTERN = /^\d+$/;
 
 /* ------------------------------ Field validators --------------------------- */
 
@@ -34,16 +34,6 @@ export function validateRequiredText(value: string, message: string): string | u
 export function validateRequiredDate(value: string, message: string): string | undefined {
   if (value.trim() === '') return message;
   return isValidDateInput(value) ? undefined : 'Ingresa una fecha válida.';
-}
-
-/** Required positive integer (> 0) written as a string. */
-export function validatePositiveInteger(value: string, label: string): string | undefined {
-  const trimmed = value.trim();
-  if (trimmed === '') return `${label} es obligatorio.`;
-  if (!POSITIVE_INTEGER_PATTERN.test(trimmed) || Number(trimmed) <= 0) {
-    return `${label} debe ser un número entero positivo.`;
-  }
-  return undefined;
 }
 
 /**
@@ -59,18 +49,6 @@ export function validateDateRange(startDate: string, endDate: string): string | 
     : undefined;
 }
 
-/**
- * `max >= min`. Returns an error only when both sizes are valid positive
- * integers; invalid or missing sizes are reported by `validatePositiveInteger`.
- */
-export function validateTeamSizeRange(minTeamSize: string, maxTeamSize: string): string | undefined {
-  if (validatePositiveInteger(minTeamSize, '') !== undefined) return undefined;
-  if (validatePositiveInteger(maxTeamSize, '') !== undefined) return undefined;
-  return Number(maxTeamSize) < Number(minTeamSize)
-    ? 'El tamaño máximo no puede ser menor que el tamaño mínimo.'
-    : undefined;
-}
-
 /* ------------------------------ Form validators ---------------------------- */
 
 /** Start/end dates of a cohort. Also used by the "Editar fechas" form. */
@@ -81,6 +59,11 @@ export function validateCohortDates(values: CohortDatesFormValues): FormErrors<C
       validateRequiredDate(values.endDate, 'La fecha de finalización es obligatoria.') ??
       validateDateRange(values.startDate, values.endDate),
   });
+}
+
+/** "Editar cohorte" form: only the dates are validated (status is a fixed list). */
+export function validateCohortEditForm(values: CohortEditFormValues): FormErrors<CohortEditFormValues> {
+  return validateCohortDates(values);
 }
 
 /** "Crear cohorte" form. */
@@ -99,10 +82,6 @@ export function validateAcademicGroupForm(
     name: validateRequiredText(values.name, 'El nombre es obligatorio.'),
     cohortId: validateRequiredText(values.cohortId, 'Selecciona una cohorte.'),
     specialty: validateRequiredText(values.specialty, 'La especialidad es obligatoria.'),
-    minTeamSize: validatePositiveInteger(values.minTeamSize, 'El tamaño mínimo'),
-    maxTeamSize:
-      validatePositiveInteger(values.maxTeamSize, 'El tamaño máximo') ??
-      validateTeamSizeRange(values.minTeamSize, values.maxTeamSize),
   });
 }
 
@@ -132,7 +111,7 @@ function compact<T>(errors: Partial<Record<keyof T, string | undefined>>): FormE
 /* ------------------------- Assign Team Leader form ------------------------- */
 
 /**
- * "Asignar Team Leader" form: group, TL and area are required.
+ * "Asignar Team Leader" form: group and TL are required (the TL specialty is read from the profile).
  * `existingAssignments` feeds a local warning for a TL already assigned to the group
  * (duplicate key = group + TL, whatever the area). The server enforces it too (409).
  */
@@ -152,6 +131,5 @@ export function validateAssignTlForm(
     tlId:
       validateRequiredText(values.tlId, 'Selecciona un Team Leader.') ??
       (isDuplicate ? 'Este Team Leader ya está asignado a este grupo.' : undefined),
-    area: validateRequiredText(values.area, 'Selecciona un área.'),
   });
 }

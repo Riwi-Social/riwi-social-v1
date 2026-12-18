@@ -30,9 +30,7 @@ export function AcademicGroupCardSkeleton() {
       <Skeleton className="mt-2 h-4 w-24" />
       <Skeleton className="mt-3 h-5 w-28 rounded-full" />
       <Skeleton className="mt-5 h-10 w-full" />
-      <Skeleton className="mt-4 h-9 w-full rounded-xl" />
-      <Skeleton className="mt-2 h-9 w-full rounded-xl" />
-      <div className="mt-5 flex gap-5">
+      <div className="mt-4 flex gap-5">
         <Skeleton className="h-4 w-16" />
         <Skeleton className="h-4 w-36" />
       </div>

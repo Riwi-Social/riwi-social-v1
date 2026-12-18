@@ -20,8 +20,10 @@ El modo mock solo cambia una variable: `.env.mock` define `VITE_API_URL=http://l
 
 | Archivo | Rol |
 | :--- | :--- |
-| `db.seed.json` | Datos iniciales **versionados** (3 cohortes, 5 grupos, 5 usuarios, 9 asignaciones). No se modifica en ejecución. |
+| `db.seed.json` | Datos iniciales **versionados** (3 cohortes —1 activa—, 5 grupos, 5 usuarios TL/ADMIN + 50 coders, 9 asignaciones). No se modifica en ejecución. |
 | `db.json` | Base **viva**. Se crea copiando el seed si no existe y se escribe en cada alta/edición. **Está en `.gitignore`**. |
+
+`db.seed.json` incluye `meta.schemaVersion`. Si al arrancar el `db.json` existente tiene otra versión (esquema anterior), se respalda en `db.json.bak` (ignorado por Git) y se regenera desde el seed.
 
 Los datos sobreviven a reinicios del servidor y recargas del navegador. El front no usa `localStorage` ni datos embebidos.
 
@@ -40,28 +42,32 @@ Del contrato (HU-06):
 | Método y ruta | Respuestas |
 | :--- | :--- |
 | `GET /cohorts`, `GET /academic-groups` | 200 |
-| `POST /cohorts` `{name, startDate, endDate}` | 201 · 400 |
-| `PATCH /cohorts/:id` `{startDate?, endDate?}` | 200 · 400 · 404 |
-| `POST /academic-groups` `{name, type, cohortId, minTeamSize, maxTeamSize}` | 201 · 400 · 404 (cohorte) |
-| `POST /academic-groups/:id/tls` `{tlId, area}` | 201 · 400 · 404 · 409 |
+| `POST /cohorts` `{name, startDate, endDate}` | 201 · 400 · 409 (ya hay una activa) |
+| `PATCH /cohorts/:id` `{startDate?, endDate?}` | 200 · 400 · 404 · 409 |
+| `POST /academic-groups` `{name, type, cohortId}` | 201 · 400 · 404 (cohorte) |
+| `POST /academic-groups/:id/tls` `{tlId}` | 201 · 400 · 404 · 409 |
 
 **Solo del mock** (el contrato no los define; el front los marca como tales en `academic.service.ts`):
 
-- `GET /users?role=TL` — Team Leaders candidatos.
+- `GET /users?role=TL` — Team Leaders candidatos (la especialidad es `tlArea`, del perfil).
+- `GET /users?role=CODER[&academicGroupId=…]` — coders (integrantes) de un grupo. La relación persistente es `users.academicGroupId` (campo que el contrato ya define para el usuario); no hay endpoint nuevo.
 - `GET /academic-group-tls` — asignaciones existentes.
 - `specialty` (texto opcional) al crear un grupo, y devuelto en `GET /academic-groups`.
+- `status` (`ACTIVE`|`FINISHED`) opcional en `POST` y `PATCH /cohorts`, para poder finalizar/reactivar y probar la regla de cohorte única activa.
 
 Cualquier otra ruta responde 404, y otros métodos sobre las colecciones conocidas (DELETE, PUT…) responden 405.
 
 ## Reglas validadas
 
-- Cohorte: `name` obligatorio, fechas ISO 8601 válidas, `endDate >= startDate`. `PATCH` solo admite `startDate`/`endDate` y valida contra los valores ya guardados.
-- Grupo: `name`, `type` (`CLAN`|`ROUTE`), `cohortId` existente, tamaños enteros positivos con `max >= min`.
-- Asignación: grupo existente, usuario existente con rol `TL`, `area` (`DEV`|`HSE`|`ENGLISH`) y **un mismo TL no puede repetirse en un grupo, sea cual sea el área** (409). El área no tiene que coincidir con la del perfil del TL.
+- Cohorte: `name` obligatorio, fechas ISO 8601 válidas, `endDate >= startDate`. `PATCH` solo admite `startDate`/`endDate`/`status` y valida contra los valores ya guardados.
+- **Una sola cohorte activa** (solo en el mock): se rechaza con 409 crear una cohorte `ACTIVE`, reactivar una `FINISHED` o aplicar un `PATCH` que deje dos activas. Para crear una cohorte activa hay que finalizar antes la vigente (`PATCH` con `status: "FINISHED"`) o crearla explícitamente con `status: "FINISHED"`. El mensaje del 409 indica cuál es la activa.
+- Grupo: `name`, `type` (`CLAN`|`ROUTE`), `cohortId` existente. Un grupo es un **salón completo**: no hay tamaños mínimo/máximo ni límite de integrantes (si el cliente los envía, se ignoran).
+- Asignación: grupo existente, usuario existente con rol `TL`. **No lleva área**: la especialidad es `tlArea` del perfil del TL y la asignación no la modifica. Un mismo TL no puede repetirse en un grupo (409), se envíe o no un `area`, que el mock ignora.
 
 ## Supuestos provisionales
 
-- Una cohorte nueva se guarda con `currentPhase: "BASIC"` y `status: "ACTIVE"`. El contrato no confirma qué asigna el backend real.
+- Una cohorte nueva se guarda con `currentPhase: "BASIC"` y `status: "ACTIVE"` (si ya hay una activa: 409). Si se crea como `FINISHED`, la fase es `GRADUATED`. El contrato no confirma qué asigna el backend real.
+- Seed: solo «Cohorte 6» está activa; «Cohorte 5» (terminó el 15-dic-2026) pasó a `FINISHED`/`GRADUATED` para cumplir la regla. Los coders son datos ficticios (`@example.com`).
 - `specialty` es una extensión del mock; no forma parte de `CreateAcademicGroupPayload`.
 
 ## Limitaciones

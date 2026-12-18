@@ -1,12 +1,13 @@
-import { Input, Modal } from '@/components/ui';
+import { Input, Modal, Select, type SelectOption } from '@/components/ui';
 import { useValidatedForm } from '../../hooks/useValidatedForm';
-import type { Cohort, CohortDatesFormValues } from '../../types/academic.types';
+import type { Cohort, CohortEditFormValues } from '../../types/academic.types';
 import {
   COHORT_PHASE_LABELS,
   COHORT_STATUS_LABELS,
+  COHORT_STATUSES,
   toDateInputValue,
 } from '../../utils/academic-format';
-import { validateCohortDates } from '../../utils/academic-validation';
+import { validateCohortEditForm } from '../../utils/academic-validation';
 import { FormActions } from './FormActions';
 
 interface CohortEditDatesModalProps {
@@ -14,14 +15,20 @@ interface CohortEditDatesModalProps {
   cohort: Cohort | null;
   onClose: () => void;
   /** Receives the cohort id and validated dates. The parent persists it. */
-  onSubmit: (cohortId: string, values: CohortDatesFormValues) => void;
+  onSubmit: (cohortId: string, values: CohortEditFormValues) => void;
   /** Request in flight: disables the form actions. */
   isSubmitting?: boolean;
 }
 
+const STATUS_OPTIONS: SelectOption[] = COHORT_STATUSES.map((status) => ({
+  value: status,
+  label: COHORT_STATUS_LABELS[status],
+}));
+
 /**
- * "Editar cohorte": the only editable data are the dates (`PATCH /cohorts/:id`),
- * including cohorts already in progress.
+ * "Editar cohorte" (`PATCH /cohorts/:id`): dates, including cohorts already in progress.
+ * `status` is a mock-only extension that lets an admin finish/reactivate a cohort; the mock
+ * server rejects (409) any change that would leave two ACTIVE cohorts.
  */
 export function CohortEditDatesModal({ cohort, onClose, onSubmit, isSubmitting = false }: CohortEditDatesModalProps) {
   return (
@@ -47,15 +54,16 @@ function EditDatesForm({
 }: {
   cohort: Cohort;
   onCancel: () => void;
-  onSubmit: (values: CohortDatesFormValues) => void;
+  onSubmit: (values: CohortEditFormValues) => void;
   isSubmitting: boolean;
 }) {
-  const { values, errors, setField, handleSubmit } = useValidatedForm<CohortDatesFormValues>(
+  const { values, errors, setField, handleSubmit } = useValidatedForm<CohortEditFormValues>(
     {
       startDate: toDateInputValue(cohort.startDate),
       endDate: toDateInputValue(cohort.endDate),
+      status: cohort.status,
     },
-    validateCohortDates,
+    validateCohortEditForm,
   );
 
   return (
@@ -78,6 +86,15 @@ function EditDatesForm({
           value={values.endDate}
           onChange={(e) => setField('endDate', e.target.value)}
           error={errors.endDate}
+        />
+      </div>
+      <div className="mt-4">
+        <Select
+          label="Estado"
+          options={STATUS_OPTIONS}
+          value={values.status}
+          onChange={(e) => setField('status', e.target.value as CohortEditFormValues['status'])}
+          hint="Solo puede haber una cohorte activa a la vez."
         />
       </div>
       <FormActions submitLabel="Guardar cambios" onCancel={onCancel} isSubmitting={isSubmitting} />

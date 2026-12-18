@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Plus, Users } from 'lucide-react';
-import { Button, Select, type SelectOption } from '@/components/ui';
+import { Plus, Search, Users } from 'lucide-react';
+import { Button, Input, Select, type SelectOption } from '@/components/ui';
 import { useAuthStore } from '@/store/auth.store';
 import { useUiStore } from '@/store/ui.store';
 import { AcademicGroupCard } from '../components/academic/AcademicGroupCard';
@@ -16,17 +16,17 @@ import { CohortCard } from '../components/academic/CohortCard';
 import { CohortDetailsModal } from '../components/academic/CohortDetailsModal';
 import { CohortEditDatesModal } from '../components/academic/CohortEditDatesModal';
 import { CohortFormModal } from '../components/academic/CohortFormModal';
-import { GroupTlModal } from '../components/academic/GroupTlModal';
+import { GroupDetailsModal } from '../components/academic/GroupDetailsModal';
 import { TlAssignmentsTable } from '../components/academic/TlAssignmentsTable';
 import { PageHeader } from '../components/shell/PageHeader';
 import { useAcademicData } from '../hooks/useAcademicData';
+import { useGroupCoders } from '../hooks/useGroupCoders';
 import {
   useAssignTl,
   useCreateAcademicGroup,
   useCreateCohort,
-  useUpdateCohortDates,
+  useUpdateCohort,
 } from '../hooks/useAcademicMutations';
-import type { TlArea } from '@/shared/types/api.types';
 import type { AcademicGroupView, Cohort } from '../types/academic.types';
 import {
   formatAssignmentCount,
@@ -34,6 +34,8 @@ import {
   fromDateInputValue,
   GROUP_TYPE_LABELS,
   GROUP_TYPES,
+  TL_AREA_LABELS,
+  TL_AREAS,
 } from '../utils/academic-format';
 
 const ALL = 'ALL';
@@ -41,6 +43,11 @@ const ALL = 'ALL';
 const TYPE_FILTER_OPTIONS: SelectOption[] = [
   { value: ALL, label: 'Todos los tipos' },
   ...GROUP_TYPES.map((type) => ({ value: type, label: GROUP_TYPE_LABELS[type] })),
+];
+
+const AREA_FILTER_OPTIONS: SelectOption[] = [
+  { value: ALL, label: 'Todas las especialidades' },
+  ...TL_AREAS.map((area) => ({ value: area, label: TL_AREA_LABELS[area] })),
 ];
 
 const ERROR_FALLBACK = 'No se pudo completar la operación. Inténtalo de nuevo.';
@@ -60,7 +67,7 @@ export function AcademicManagementPage() {
   const { status: dataStatus, cohorts, groups, tlCandidates, assignments, retry } = useAcademicData();
 
   const createCohort = useCreateCohort();
-  const updateCohortDates = useUpdateCohortDates();
+  const updateCohort = useUpdateCohort();
   const createGroup = useCreateAcademicGroup();
   const assignTl = useAssignTl();
 
@@ -119,19 +126,43 @@ export function AcademicManagementPage() {
     return assignments.filter((item) => knownGroupIds.has(item.groupId));
   }, [groups, assignments]);
 
+  /* ------------------- Team Leader assignments: search + filters ------------------- */
+  const [tlSearch, setTlSearch] = useState('');
+  const [tlAreaFilter, setTlAreaFilter] = useState(ALL);
+  const [tlGroupFilter, setTlGroupFilter] = useState(ALL);
+
+  const tlGroupFilterOptions = useMemo<SelectOption[]>(
+    () => [{ value: ALL, label: 'Todos los grupos' }, ...groups.map((g) => ({ value: g.id, label: g.name }))],
+    [groups],
+  );
+
+  const filteredAssignments = useMemo(() => {
+    const term = tlSearch.trim().toLocaleLowerCase('es');
+    return visibleAssignments.filter(
+      (item) =>
+        (term === '' || item.tlFullName.toLocaleLowerCase('es').includes(term)) &&
+        (tlAreaFilter === ALL || item.tlArea === tlAreaFilter) &&
+        (tlGroupFilter === ALL || item.groupId === tlGroupFilter),
+    );
+  }, [visibleAssignments, tlSearch, tlAreaFilter, tlGroupFilter]);
+
+  const tlFiltersActive = tlSearch.trim() !== '' || tlAreaFilter !== ALL || tlGroupFilter !== ALL;
+  const clearTlFilters = () => {
+    setTlSearch('');
+    setTlAreaFilter(ALL);
+    setTlGroupFilter(ALL);
+  };
+
   /* ------------------------------ Dialog state ------------------------------ */
   const [createCohortOpen, setCreateCohortOpen] = useState(false);
   const [cohortDetails, setCohortDetails] = useState<Cohort | null>(null);
   const [editingCohort, setEditingCohort] = useState<Cohort | null>(null);
   const [groupForm, setGroupForm] = useState<{ defaultCohortId: string } | null>(null);
-  const [groupView, setGroupView] = useState<{ group: AcademicGroupView; title: string } | null>(
-    null,
-  );
+  const [groupView, setGroupView] = useState<AcademicGroupView | null>(null);
+  const groupCoders = useGroupCoders(groupView?.id ?? null);
   // Stacked above `groupView`: closing it returns to the group dialog.
   const [assignForm, setAssignForm] = useState<{ defaultGroupId: string } | null>(null);
 
-  const openGroupView = (group: AcademicGroupView, title: string) =>
-    setGroupView({ group, title });
 
   // From cohort details, "Editar fechas" / "Crear grupo" / a group link replace the dialog.
   const editDatesFromDetails = (cohort: Cohort) => {
@@ -144,7 +175,7 @@ export function AcademicManagementPage() {
   };
   const viewGroupFromDetails = (group: AcademicGroupView) => {
     setCohortDetails(null);
-    openGroupView(group, 'Ver grupo');
+    setGroupView(group);
   };
 
   const clearFilters = () => {
@@ -153,8 +184,10 @@ export function AcademicManagementPage() {
   };
 
   const viewedGroupAssignments = groupView
-    ? visibleAssignments.filter((item) => item.groupId === groupView.group.id)
+    ? visibleAssignments.filter((item) => item.groupId === groupView.id)
     : [];
+  // Keep the dialog in sync with refreshed data (e.g. the TL count after an assignment).
+  const viewedGroup = groupView ? (groups.find((g) => g.id === groupView.id) ?? groupView) : null;
 
   return (
     <div className="space-y-10">
@@ -274,10 +307,7 @@ export function AcademicManagementPage() {
                 key={group.id}
                 group={group}
                 cohortName={cohortNameById.get(group.cohortId) ?? 'Sin cohorte'}
-                assignments={visibleAssignments.filter((item) => item.groupId === group.id)}
-                canManage={canManage}
-                onViewGroup={(target) => openGroupView(target, 'Ver grupo')}
-                onManageTls={(target) => openGroupView(target, 'Gestionar Team Leaders')}
+                onViewGroup={setGroupView}
               />
             ))}
           </CardGrid>
@@ -292,7 +322,8 @@ export function AcademicManagementPage() {
               Gestión de Team Leaders
             </h2>
             <p className="mt-0.5 text-sm text-fg-muted">
-              {formatAssignmentCount(visibleAssignments.length)}
+              {formatAssignmentCount(filteredAssignments.length)}
+              {tlFiltersActive ? ` de ${visibleAssignments.length}` : ''}
             </p>
           </div>
           {canManage ? (
@@ -306,15 +337,55 @@ export function AcademicManagementPage() {
           ) : null}
         </div>
 
+        <div className="flex flex-col gap-3 md:flex-row">
+          <div className="md:flex-1">
+            <Input
+              type="search"
+              aria-label="Buscar Team Leader por nombre"
+              placeholder="Buscar Team Leader por nombre"
+              leftIcon={<Search className="h-4 w-4" aria-hidden="true" />}
+              value={tlSearch}
+              onChange={(e) => setTlSearch(e.target.value)}
+            />
+          </div>
+          <div className="md:w-56">
+            <Select
+              aria-label="Filtrar por especialidad"
+              options={AREA_FILTER_OPTIONS}
+              value={tlAreaFilter}
+              onChange={(e) => setTlAreaFilter(e.target.value)}
+            />
+          </div>
+          <div className="md:w-56">
+            <Select
+              aria-label="Filtrar por grupo"
+              options={tlGroupFilterOptions}
+              value={tlGroupFilter}
+              onChange={(e) => setTlGroupFilter(e.target.value)}
+            />
+          </div>
+        </div>
+
         <AcademicListState
           status={dataStatus}
           onRetry={retry}
-          isEmpty={visibleAssignments.length === 0}
+          isEmpty={filteredAssignments.length === 0}
           skeleton={<TlTableSkeleton />}
-          emptyTitle="Aún no hay asignaciones"
-          emptyDescription="Aquí aparecerán los Team Leaders asignados a cada grupo."
+          emptyTitle={tlFiltersActive ? 'Ningún Team Leader coincide con la búsqueda' : 'Aún no hay asignaciones'}
+          emptyDescription={
+            tlFiltersActive
+              ? 'Prueba con otro nombre, especialidad o grupo.'
+              : 'Aquí aparecerán los Team Leaders asignados a cada grupo.'
+          }
+          emptyAction={
+            tlFiltersActive ? (
+              <Button variant="outline" onClick={clearTlFilters}>
+                Limpiar filtros
+              </Button>
+            ) : null
+          }
         >
-          <TlAssignmentsTable assignments={visibleAssignments} groups={groups} />
+          <TlAssignmentsTable assignments={filteredAssignments} groups={groups} />
         </AcademicListState>
       </section>
 
@@ -350,18 +421,20 @@ export function AcademicManagementPage() {
       <CohortEditDatesModal
         cohort={editingCohort}
         onClose={() => setEditingCohort(null)}
-        isSubmitting={updateCohortDates.isPending}
+        isSubmitting={updateCohort.isPending}
         onSubmit={(cohortId, values) =>
           run(
             () =>
-              updateCohortDates.mutateAsync({
+              updateCohort.mutateAsync({
                 cohortId,
                 payload: {
                   startDate: fromDateInputValue(values.startDate),
                   endDate: fromDateInputValue(values.endDate),
+                  // Mock-only extension: the mock rejects (409) a second ACTIVE cohort.
+                  status: values.status,
                 },
               }),
-            `Fechas de ${editingCohort?.name ?? 'la cohorte'} actualizadas.`,
+            `Cohorte ${editingCohort?.name ?? ''} actualizada.`,
             () => setEditingCohort(null),
           )
         }
@@ -380,8 +453,6 @@ export function AcademicManagementPage() {
                 name: values.name.trim(),
                 type: values.type,
                 cohortId: values.cohortId,
-                minTeamSize: Number(values.minTeamSize),
-                maxTeamSize: Number(values.maxTeamSize),
                 // Mock-only field; not part of the contract payload type.
                 specialty: values.specialty.trim(),
               }),
@@ -391,10 +462,12 @@ export function AcademicManagementPage() {
         }
       />
 
-      <GroupTlModal
-        group={groupView?.group ?? null}
-        title={groupView?.title ?? 'Ver grupo'}
-        cohortName={groupView ? (cohortNameById.get(groupView.group.cohortId) ?? 'Sin cohorte') : ''}
+      <GroupDetailsModal
+        group={viewedGroup}
+        cohortName={viewedGroup ? (cohortNameById.get(viewedGroup.cohortId) ?? 'Sin cohorte') : ''}
+        coders={groupCoders.data ?? []}
+        codersStatus={groupCoders.isError ? 'error' : groupCoders.isPending ? 'loading' : 'ready'}
+        onRetryCoders={() => void groupCoders.refetch()}
         assignments={viewedGroupAssignments}
         canManage={canManage}
         onClose={() => setGroupView(null)}
@@ -416,7 +489,7 @@ export function AcademicManagementPage() {
             () =>
               assignTl.mutateAsync({
                 groupId: values.groupId,
-                payload: { tlId: values.tlId, area: values.area as TlArea },
+                payload: { tlId: values.tlId },
               }),
             'Team Leader asignado correctamente.',
             () => setAssignForm(null),

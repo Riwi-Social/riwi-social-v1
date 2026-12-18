@@ -69,9 +69,9 @@ export function CohortCard({
           <ActionLink
             onClick={() => onEditDates(cohort)}
             leftIcon={<CalendarDays className="h-4 w-4" aria-hidden="true" />}
-            aria-label={`Editar fechas de ${cohort.name}`}
+            aria-label={`Editar cohorte ${cohort.name}`}
           >
-            Editar fechas
+            Editar cohorte
           </ActionLink>
         ) : null}
       </div>

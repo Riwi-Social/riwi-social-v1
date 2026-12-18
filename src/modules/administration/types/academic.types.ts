@@ -3,6 +3,7 @@ import type {
   CohortPhase,
   CohortStatus,
   TlArea,
+  UserStatus,
 } from '@/shared/types/api.types';
 
 /* ------------------------------------------------------------------ */
@@ -23,14 +24,15 @@ export interface Cohort {
   status: CohortStatus;
 }
 
-/** `GET /academic-groups` item. */
+/**
+ * `GET /academic-groups` item. A clan/route is a whole Riwi classroom: it has no team-size
+ * limits and holds every coder of that classroom.
+ */
 export interface AcademicGroup {
   id: string;
   cohortId: string;
   name: string;
   type: AcademicGroupType;
-  minTeamSize: number;
-  maxTeamSize: number;
 }
 
 /**
@@ -51,21 +53,22 @@ export interface UpdateCohortPayload {
 }
 
 /**
- * `POST /academic-groups` (ADMIN). Requires `maxTeamSize >= minTeamSize`.
+ * `POST /academic-groups` (ADMIN).
  * `specialty` is NOT part of the contract and must not be sent until confirmed.
  */
 export interface CreateAcademicGroupPayload {
   name: string;
   type: AcademicGroupType;
   cohortId: string;
-  minTeamSize: number;
-  maxTeamSize: number;
 }
 
-/** `POST /academic-groups/:id/tls` (ADMIN). `area` is the TL area, not the group specialty. */
+/**
+ * `POST /academic-groups/:id/tls` (ADMIN). The TL specialty (`tlArea`) lives in the TL
+ * profile and is not chosen at assignment time.
+ * NOTE: contracts/api-and-events.md still lists `{tlId, area}`; to be reconciled with backend.
+ */
 export interface AssignTlPayload {
   tlId: string;
-  area: TlArea;
 }
 
 /* ------------------------------------------------------------------ */
@@ -80,6 +83,10 @@ export interface AssignTlPayload {
  */
 export interface AcademicGroupView extends AcademicGroup {
   specialty: string;
+  /** Coders of the group (members; NOT the Team Leaders). Derived from the coder list. */
+  coderCount: number;
+  /** Team Leaders assigned to the group. */
+  tlCount: number;
 }
 
 /** TL user as returned by the mock-only `GET /users?role=TL`. Not in the contract. */
@@ -95,7 +102,20 @@ export interface TlAssignmentRecord {
   id: string;
   academicGroupId: string;
   tlId: string;
-  area: TlArea;
+}
+
+/**
+ * Coder (group member) as returned by the mock-only `GET /users?role=CODER`.
+ * The group relation is `academicGroupId` (a field of the user in the contract too).
+ */
+export interface CoderRecord {
+  id: string;
+  fullName: string;
+  email: string;
+  status: UserStatus;
+  cohortId: string | null;
+  academicGroupId: string | null;
+  avatarUrl: string | null;
 }
 
 /**
@@ -106,7 +126,8 @@ export interface TlAssignmentView {
   groupId: string;
   tlId: string;
   tlFullName: string;
-  area: TlArea;
+  /** Specialty registered in the TL profile; `null` when the profile has none. */
+  tlArea: TlArea | null;
 }
 
 /** TL selectable in the "Asignar Team Leader" form. Mock-only (no read endpoint). */
@@ -130,19 +151,21 @@ export interface CohortFormValues {
 
 export type CohortDatesFormValues = Pick<CohortFormValues, 'startDate' | 'endDate'>;
 
+/** "Editar cohorte": dates + status. `status` is a mock-only extension (not in the contract). */
+export interface CohortEditFormValues extends CohortDatesFormValues {
+  status: CohortStatus;
+}
+
 export interface AcademicGroupFormValues {
   name: string;
   cohortId: string;
   type: AcademicGroupType;
-  specialty: string; // UI-only
-  minTeamSize: string;
-  maxTeamSize: string;
+  specialty: string; // mock-only
 }
 
 export interface AssignTlFormValues {
   groupId: string;
   tlId: string;
-  area: TlArea | '';
 }
 
 /** Field-level validation messages keyed by form field. */

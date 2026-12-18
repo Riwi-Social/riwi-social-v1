@@ -1,4 +1,4 @@
-import { Modal, Select, type SelectOption } from '@/components/ui';
+import { Input, Modal, Select, type SelectOption } from '@/components/ui';
 import { useValidatedForm } from '../../hooks/useValidatedForm';
 import type {
   AcademicGroupView,
@@ -7,14 +7,9 @@ import type {
   TlAssignmentView,
   TlCandidate,
 } from '../../types/academic.types';
-import { TL_AREA_LABELS, TL_AREAS } from '../../utils/academic-format';
+import { formatTlArea } from '../../utils/academic-format';
 import { validateAssignTlForm } from '../../utils/academic-validation';
 import { FormActions } from './FormActions';
-
-const AREA_OPTIONS: SelectOption[] = TL_AREAS.map((area) => ({
-  value: area,
-  label: TL_AREA_LABELS[area],
-}));
 
 interface AssignTlModalProps {
   open: boolean;
@@ -33,8 +28,8 @@ interface AssignTlModalProps {
 }
 
 /**
- * "Asignar Team Leader" (`POST /academic-groups/:id/tls`). The "Área" is the TL area
- * (`DEV` | `HSE` | `ENGLISH`), not the group specialty.
+ * "Asignar Team Leader" (`POST /academic-groups/:id/tls`). Only group and TL are chosen:
+ * the specialty is read-only and comes from the TL profile (`tlArea`); it is never edited here.
  */
 export function AssignTlModal({
   open,
@@ -77,7 +72,7 @@ function AssignTlForm({
   onCancel: () => void;
 }) {
   const { values, errors, setField, handleSubmit } = useValidatedForm<AssignTlFormValues>(
-    { groupId: defaultGroupId, tlId: '', area: '' },
+    { groupId: defaultGroupId, tlId: '' },
     (formValues) => validateAssignTlForm(formValues, assignments),
   );
 
@@ -92,6 +87,8 @@ function AssignTlForm({
     value: tl.id,
     label: tl.fullName,
   }));
+
+  const selectedTl = tlCandidates.find((tl) => tl.id === values.tlId);
 
   return (
     <form noValidate onSubmit={handleSubmit(onSubmit)}>
@@ -112,13 +109,13 @@ function AssignTlForm({
           onChange={(e) => setField('tlId', e.target.value)}
           error={errors.tlId}
         />
-        <Select
-          label="Área"
-          placeholder="Selecciona un área"
-          options={AREA_OPTIONS}
-          value={values.area}
-          onChange={(e) => setField('area', e.target.value as AssignTlFormValues['area'])}
-          error={errors.area}
+        <Input
+          label="Especialidad"
+          readOnly
+          tabIndex={-1}
+          value={selectedTl ? formatTlArea(selectedTl.tlArea) : ''}
+          placeholder="Se muestra al elegir un Team Leader"
+          hint="Definida en el perfil del Team Leader; no se puede cambiar aquí."
         />
       </div>
       <FormActions submitLabel="Asignar" onCancel={onCancel} isSubmitting={isSubmitting} />

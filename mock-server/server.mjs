@@ -1,6 +1,6 @@
 // Servidor simulado (JSON Server 0.17.4) para HU-06. SOLO desarrollo.
 // No implementa autenticación ni autorización. Persiste en mock-server/db.json.
-import { copyFileSync, existsSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, renameSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,13 +12,28 @@ const SEED_PATH = path.join(dir, 'db.seed.json');
 const PORT = Number(process.env.MOCK_API_PORT ?? 3001);
 const BASE = '/api/v1';
 
+const SCHEMA_VERSION = JSON.parse(readFileSync(SEED_PATH, 'utf8')).meta?.schemaVersion;
+
+function readSchemaVersion() {
+  try {
+    return JSON.parse(readFileSync(DB_PATH, 'utf8')).meta?.schemaVersion;
+  } catch {
+    return undefined;
+  }
+}
+
 if (!existsSync(DB_PATH)) {
   copyFileSync(SEED_PATH, DB_PATH);
   console.log('[mock-api] db.json no existía: creado desde db.seed.json');
+} else if (readSchemaVersion() !== SCHEMA_VERSION) {
+  // db.json de una versión anterior del esquema (p. ej. con tamaños de equipo): se respalda y se regenera.
+  renameSync(DB_PATH, `${DB_PATH}.bak`);
+  copyFileSync(SEED_PATH, DB_PATH);
+  console.log('[mock-api] db.json tenía un esquema anterior: respaldado en db.json.bak y regenerado desde db.seed.json');
 }
 
-const TL_AREAS = ['DEV', 'HSE', 'ENGLISH'];
 const GROUP_TYPES = ['CLAN', 'ROUTE'];
+const COHORT_STATUSES = ['ACTIVE', 'FINISHED'];
 const READ_COLLECTIONS = ['cohorts', 'academic-groups', 'users', 'academic-group-tls'];
 
 const server = jsonServer.create();
@@ -33,12 +48,17 @@ const conflict = (res, message) => fail(res, 409, message, 'Conflict');
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isNonEmptyString = (v) => typeof v === 'string' && v.trim().length > 0;
-const isPositiveInt = (v) => Number.isInteger(v) && v > 0;
 const parseDate = (v) => {
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(v)) return null;
   const d = new Date(v);
   return Number.isNaN(d.getTime()) ? null : d;
 };
+
+// REGLA DE NEGOCIO (solo aplicada en el mock): a lo sumo UNA cohorte ACTIVE a la vez.
+const otherActiveCohort = (exceptId) =>
+  db.get('cohorts').find((c) => c.status === 'ACTIVE' && c.id !== exceptId).value();
+const activeConflict = (res, active) =>
+  conflict(res, `Ya existe una cohorte activa («${active.name}»). Solo puede haber una cohorte activa a la vez: finalízala antes de activar o crear otra.`);
 
 function createCohort(body, res) {
   const errors = [];
@@ -48,15 +68,24 @@ function createCohort(body, res) {
   if (!start) errors.push('startDate debe ser una fecha ISO 8601 válida');
   if (!end) errors.push('endDate debe ser una fecha ISO 8601 válida');
   if (start && end && end < start) errors.push('endDate debe ser mayor o igual a startDate');
+  // `status` es una extensión SOLO del mock (el contrato no lo confirma al crear).
+  if ('status' in body && !COHORT_STATUSES.includes(body.status)) {
+    errors.push(`status debe ser uno de: ${COHORT_STATUSES.join(', ')}`);
+  }
   if (errors.length) return badRequest(res, errors);
+  const status = body.status ?? 'ACTIVE';
+  if (status === 'ACTIVE') {
+    const active = otherActiveCohort(null);
+    if (active) return activeConflict(res, active);
+  }
   const cohort = {
     id: randomUUID(),
     name: body.name.trim(),
     startDate: start.toISOString(),
     endDate: end.toISOString(),
     // Supuesto provisional: el contrato real no confirma qué valores asigna el backend.
-    currentPhase: 'BASIC',
-    status: 'ACTIVE',
+    currentPhase: status === 'ACTIVE' ? 'BASIC' : 'GRADUATED',
+    status,
   };
   db.get('cohorts').push(cohort).write();
   return res.status(201).json(cohort);
@@ -65,11 +94,15 @@ function createCohort(body, res) {
 function patchCohort(id, body, res) {
   const cohort = db.get('cohorts').find({ id }).value();
   if (!cohort) return notFound(res, `Cohorte ${id} no encontrada`);
-  const allowed = ['startDate', 'endDate'];
+  // `status` es una extensión SOLO del mock (permite finalizar/reactivar para probar la regla de una sola activa).
+  const allowed = ['startDate', 'endDate', 'status'];
   const extra = Object.keys(body).filter((k) => !allowed.includes(k));
   const errors = [];
   if (extra.length) errors.push(`Campos no permitidos: ${extra.join(', ')}`);
-  if (!allowed.some((k) => k in body)) errors.push('Se requiere startDate y/o endDate');
+  if (!allowed.some((k) => k in body)) errors.push('Se requiere startDate, endDate y/o status');
+  if ('status' in body && !COHORT_STATUSES.includes(body.status)) {
+    errors.push(`status debe ser uno de: ${COHORT_STATUSES.join(', ')}`);
+  }
   const startRaw = 'startDate' in body ? body.startDate : cohort.startDate;
   const endRaw = 'endDate' in body ? body.endDate : cohort.endDate;
   const start = parseDate(startRaw);
@@ -78,7 +111,12 @@ function patchCohort(id, body, res) {
   if (!end) errors.push('endDate debe ser una fecha ISO 8601 válida');
   if (start && end && end < start) errors.push('endDate debe ser mayor o igual a startDate');
   if (errors.length) return badRequest(res, errors);
-  const updated = { ...cohort, startDate: start.toISOString(), endDate: end.toISOString() };
+  const status = 'status' in body ? body.status : cohort.status;
+  if (status === 'ACTIVE') {
+    const active = otherActiveCohort(id);
+    if (active) return activeConflict(res, active);
+  }
+  const updated = { ...cohort, startDate: start.toISOString(), endDate: end.toISOString(), status };
   db.get('cohorts').find({ id }).assign(updated).write();
   return res.status(200).json(updated);
 }
@@ -88,11 +126,6 @@ function createGroup(body, res) {
   if (!isNonEmptyString(body.name)) errors.push('name es obligatorio');
   if (!GROUP_TYPES.includes(body.type)) errors.push(`type debe ser uno de: ${GROUP_TYPES.join(', ')}`);
   if (!isNonEmptyString(body.cohortId)) errors.push('cohortId es obligatorio');
-  if (!isPositiveInt(body.minTeamSize)) errors.push('minTeamSize debe ser un entero positivo');
-  if (!isPositiveInt(body.maxTeamSize)) errors.push('maxTeamSize debe ser un entero positivo');
-  if (isPositiveInt(body.minTeamSize) && isPositiveInt(body.maxTeamSize) && body.maxTeamSize < body.minTeamSize) {
-    errors.push('maxTeamSize debe ser mayor o igual a minTeamSize');
-  }
   // `specialty` es una extensión SOLO del mock (no existe en el contrato real).
   if ('specialty' in body && body.specialty != null && typeof body.specialty !== 'string') {
     errors.push('specialty debe ser texto');
@@ -107,8 +140,6 @@ function createGroup(body, res) {
     name: body.name.trim(),
     type: body.type,
     specialty: typeof body.specialty === 'string' ? body.specialty.trim() : '',
-    minTeamSize: body.minTeamSize,
-    maxTeamSize: body.maxTeamSize,
   };
   db.get('academic-groups').push(group).write();
   return res.status(201).json(group);
@@ -119,16 +150,17 @@ function assignTl(groupId, body, res) {
   if (!group) return notFound(res, `Grupo académico ${groupId} no encontrado`);
   const errors = [];
   if (!isNonEmptyString(body.tlId)) errors.push('tlId es obligatorio');
-  if (!TL_AREAS.includes(body.area)) errors.push(`area debe ser una de: ${TL_AREAS.join(', ')}`);
   if (errors.length) return badRequest(res, errors);
   const user = db.get('users').find({ id: body.tlId }).value();
   if (!user) return notFound(res, `Usuario ${body.tlId} no encontrado`);
   if (user.role !== 'TL') return badRequest(res, 'El usuario indicado no tiene rol TL');
-  // Clave de duplicado: grupo + Team Leader (sin importar el área).
+  // La especialidad del TL sale de su perfil (users.tlArea): la asignación no lleva `area`
+  // (si el cliente la envía, se ignora; el perfil del TL nunca se modifica).
+  // Clave de duplicado: grupo + Team Leader.
   if (db.get('academic-group-tls').find({ academicGroupId: groupId, tlId: body.tlId }).value()) {
     return conflict(res, 'Este Team Leader ya está asignado a este grupo');
   }
-  const assignment = { id: randomUUID(), academicGroupId: groupId, tlId: body.tlId, area: body.area };
+  const assignment = { id: randomUUID(), academicGroupId: groupId, tlId: body.tlId };
   db.get('academic-group-tls').push(assignment).write();
   return res.status(201).json(assignment);
 }

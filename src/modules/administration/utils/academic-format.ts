@@ -42,6 +42,10 @@ export const TL_AREA_LABELS: Record<TlArea, string> = {
   ENGLISH: 'ENGLISH',
 };
 
+/** Label for a TL specialty; `null` when the profile has none. */
+export const formatTlArea = (area: TlArea | null): string => (area ? TL_AREA_LABELS[area] : 'Sin especialidad');
+
+export const COHORT_STATUSES: readonly CohortStatus[] = ['ACTIVE', 'FINISHED'];
 export const TL_AREAS: readonly TlArea[] = ['DEV', 'HSE', 'ENGLISH'];
 export const GROUP_TYPES: readonly AcademicGroupType[] = ['CLAN', 'ROUTE'];
 
@@ -82,14 +86,9 @@ export function formatGroupCount(count: number): string {
   return `${count} ${count === 1 ? 'grupo' : 'grupos'}`;
 }
 
-/** Team-size summary "5 / 6", or "5" when min equals max. */
-export function formatTeamSize(min: number, max: number): string {
-  return min === max ? `${min}` : `${min} / ${max}`;
-}
-
-/** "Equipos de 5 a 6 personas" / "Equipos de 5 personas". */
-export function formatTeamSizeRange(min: number, max: number): string {
-  return min === max ? `Equipos de ${min} personas` : `Equipos de ${min} a ${max} personas`;
+/** "1 integrante" / "18 integrantes". */
+export function formatMemberCount(count: number): string {
+  return `${count} ${count === 1 ? 'integrante' : 'integrantes'}`;
 }
 
 /** "1 asignación" / "7 asignaciones" / "0 asignaciones". */

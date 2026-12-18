@@ -66,8 +66,6 @@ function AcademicGroupForm({
       cohortId: defaultCohortId,
       type: 'CLAN',
       specialty: '',
-      minTeamSize: '5',
-      maxTeamSize: '6',
     },
     validateAcademicGroupForm,
   );
@@ -111,28 +109,6 @@ function AcademicGroupForm({
           onChange={(e) => setField('specialty', e.target.value)}
           error={errors.specialty}
         />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Input
-            type="number"
-            inputMode="numeric"
-            min={1}
-            step={1}
-            label="Tamaño mínimo del equipo"
-            value={values.minTeamSize}
-            onChange={(e) => setField('minTeamSize', e.target.value)}
-            error={errors.minTeamSize}
-          />
-          <Input
-            type="number"
-            inputMode="numeric"
-            min={1}
-            step={1}
-            label="Tamaño máximo del equipo"
-            value={values.maxTeamSize}
-            onChange={(e) => setField('maxTeamSize', e.target.value)}
-            error={errors.maxTeamSize}
-          />
-        </div>
       </div>
       <FormActions submitLabel="Crear grupo" onCancel={onCancel} isSubmitting={isSubmitting} />
     </form>

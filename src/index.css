@@ -123,3 +123,16 @@
   background: rgb(15 23 42 / 0.55);
   backdrop-filter: blur(2px);
 }
+
+/* Interactive controls show the pointer cursor; disabled ones keep the default/not-allowed cursor. */
+@layer base {
+  button:not(:disabled),
+  a[href],
+  summary,
+  select:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  input:is([type='checkbox'], [type='radio'], [type='file'], [type='submit'], [type='button']):not(:disabled),
+  label[for] {
+    @apply cursor-pointer;
+  }
+}

@@ -1,7 +1,9 @@
+import type { CohortStatus } from '@/shared/types/api.types';
 import { apiClient } from '@/services/api/api-client';
 import type {
   AcademicGroup,
   AssignTlPayload,
+  CoderRecord,
   Cohort,
   CreateAcademicGroupPayload,
   CreateCohortPayload,
@@ -19,7 +21,13 @@ export const getCohorts = () => apiClient.get<Cohort[]>('/cohorts');
 export const createCohort = (payload: CreateCohortPayload) =>
   apiClient.post<Cohort>('/cohorts', payload);
 
-export const updateCohortDates = (cohortId: string, payload: UpdateCohortPayload) =>
+/**
+ * MOCK-ONLY extension: `status` (finish / reactivate a cohort) is not in the contract.
+ * The mock server enforces "only one ACTIVE cohort" on it; the real backend may differ.
+ */
+export type UpdateCohortRequest = UpdateCohortPayload & { status?: CohortStatus };
+
+export const updateCohort = (cohortId: string, payload: UpdateCohortRequest) =>
   apiClient.patch<Cohort>(`/cohorts/${cohortId}`, payload);
 
 /** `specialty` only exists in the mock server; the real backend does not return it. */
@@ -43,6 +51,13 @@ export const assignTl = (groupId: string, payload: AssignTlPayload) =>
 /* MOCK-ONLY reads: the contract has no endpoint to list TLs or        */
 /* assignments. They exist only in mock-server (JSON Server).          */
 /* ------------------------------------------------------------------ */
+
+/** Every coder (group member). The relation to a group is `academicGroupId`. */
+export const getCoders = () => apiClient.get<CoderRecord[]>('/users?role=CODER');
+
+/** Coders of one group (JSON Server filter on the mock). */
+export const getGroupCoders = (groupId: string) =>
+  apiClient.get<CoderRecord[]>(`/users?role=CODER&academicGroupId=${encodeURIComponent(groupId)}`);
 
 export const getTlUsers = () => apiClient.get<TlUserRecord[]>('/users?role=TL');
 
