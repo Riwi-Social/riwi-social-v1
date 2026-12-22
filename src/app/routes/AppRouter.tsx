@@ -105,6 +105,15 @@ export function AppRouter() {
                 />
               }
             />
+            <Route
+              path="/saved"
+              element={
+                <PlaceholderView
+                  title="Publicaciones Guardadas"
+                  description="Tu colección privada de publicaciones guardadas (HU-16)."
+                />
+              }
+            />
           </Route>
         </Route>
 
