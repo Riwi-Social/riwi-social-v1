@@ -7,6 +7,7 @@ import { GuestRoute, ProtectedRoute } from '@/app/routes/ProtectedRoute';
 import { Card } from '@/components/ui';
 import { ChangePasswordPage } from '@/modules/auth/pages/ChangePasswordPage';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
+import { CodersPage } from '@/modules/coders/pages/CodersPage';
 
 function PlaceholderView({ title, description }: { title: string; description: string }) {
   return (
@@ -18,6 +19,14 @@ function PlaceholderView({ title, description }: { title: string; description: s
 }
 
 export function AppRouter() {
+  // Technical profile view (HU-09 / HU-10); shared by own and other users' profile routes.
+  const profileView = (
+    <PlaceholderView
+      title="Mi Perfil Técnico"
+      description="Perfil bilingüe ES/EN, skills, badges y descarga de CV en PDF (HU-09 / HU-10)."
+    />
+  );
+
   return (
     <BrowserRouter>
       <Routes>
@@ -60,15 +69,10 @@ export function AppRouter() {
                 />
               }
             />
-            <Route
-              path="/coders"
-              element={
-                <PlaceholderView
-                  title="Explorar Coders"
-                  description="Directorio de compañeros aislado a tu cohorte activa (HU-13)."
-                />
-              }
-            />
+            {/* Cohort directory (HU-13 / RN-06): roles allowed by GET /users/explore */}
+            <Route element={<ProtectedRoute allowedRoles={['CODER', 'TL', 'ADMIN']} />}>
+              <Route path="/coders" element={<CodersPage />} />
+            </Route>
             <Route
               path="/projects"
               element={
@@ -96,15 +100,9 @@ export function AppRouter() {
                 />
               }
             />
-            <Route
-              path="/profile"
-              element={
-                <PlaceholderView
-                  title="Mi Perfil Técnico"
-                  description="Perfil bilingüe ES/EN, skills, badges y descarga de CV en PDF (HU-09 / HU-10)."
-                />
-              }
-            />
+            <Route path="/profile" element={profileView} />
+            {/* Profile of another user, linked from the coders directory (HU-13 → HU-09). */}
+            <Route path="/profile/:userId" element={profileView} />
             <Route
               path="/saved"
               element={

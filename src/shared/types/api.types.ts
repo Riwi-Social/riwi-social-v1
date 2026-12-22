@@ -37,6 +37,19 @@ export interface ApiErrorPayload {
   error?: string;
 }
 
+/** Offset pagination envelope returned by paginated REST endpoints. */
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  meta: PaginationMeta;
+}
+
 export type StorageUploadContext = 'avatar' | 'post';
 export type AllowedImageMimeType = 'image/jpeg' | 'image/png' | 'image/webp';
 

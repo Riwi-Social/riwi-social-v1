@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useMatch, useNavigate } from 'react-router-dom';
 import {
   Bell,
   Bookmark,
@@ -61,6 +61,9 @@ export function MainLayout() {
   const drawerRef = useRef<HTMLDialogElement | null>(null);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Grid-heavy pages (coders directory) use the full width without the right widgets column.
+  const isFullWidthPage = useMatch('/coders') !== null;
 
   const isGraduate = user?.role === 'GRADUATE';
   const isAdminOrTl = user?.role === 'ADMIN' || user?.role === 'TL';
@@ -410,7 +413,13 @@ export function MainLayout() {
       </dialog>
 
       {/* 3-Column Desktop Layout (RNF-01) */}
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-5 pb-24 lg:grid-cols-[240px_minmax(0,1fr)_300px] lg:px-6 lg:py-6 lg:pb-10">
+      <div
+        className={`mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-5 pb-24 lg:px-6 lg:py-6 lg:pb-10 ${
+          isFullWidthPage
+            ? 'lg:grid-cols-[240px_minmax(0,1fr)]'
+            : 'lg:grid-cols-[240px_minmax(0,1fr)_300px]'
+        }`}
+      >
         {/* Left Navigation Column (Figma-inspired lightweight sticky sidebar) */}
         <aside className="hidden lg:block">
           <div className="sticky top-20 flex max-h-[calc(100dvh-6.5rem)] flex-col justify-between gap-6">
@@ -440,7 +449,7 @@ export function MainLayout() {
         </main>
 
         {/* Right Contextual Widgets Column */}
-        <aside className="hidden lg:block">
+        <aside className={isFullWidthPage ? 'hidden' : 'hidden lg:block'}>
           <div className="space-y-4">
             {!isGraduate ? (
               <section className="rounded-2xl border border-subtle bg-surface p-4 shadow-xs">
