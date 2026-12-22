@@ -36,3 +36,23 @@ export interface ApiErrorPayload {
   message: string | string[];
   error?: string;
 }
+
+export type StorageUploadContext = 'avatar' | 'post';
+export type AllowedImageMimeType = 'image/jpeg' | 'image/png' | 'image/webp';
+
+export interface PresignedUrlRequest {
+  fileName: string;
+  mimeType: AllowedImageMimeType;
+  fileSize: number;
+  context?: StorageUploadContext;
+}
+
+export interface PresignedUrlResponse {
+  uploadUrl: string;
+  method: 'PUT';
+  key: string;
+  optimizedKey: string;
+  optimizedUrl: string | null;
+  expiresIn: number;
+  maxFileSizeBytes: number;
+}
