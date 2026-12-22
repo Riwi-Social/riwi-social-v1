@@ -2,7 +2,7 @@
 
 **Fuente:** `Arquitectura de Software - Riwi Social (Blueprint Técnico v2.3).docx` (SRS v2.3 — Diciembre 2026)  
 **Stack:** React 19 + TypeScript + Tailwind CSS v4 + TanStack Query + Zustand | NestJS + TypeScript + TypeORM + Socket.IO | PostgreSQL (RDS) | AWS (S3, CloudFront, EC2, Lambda + Sharp) | Jitsi Meet IFrame API | IA Moderación  
-**Equipo:** 5 desarrolladores — **Horizonte MVP:** 3 semanas (21 días / Fases 0 a 5)
+**Equipo:** 4 desarrolladores — **Horizonte MVP:** 2.5–3 semanas (Fases 0 a 5)
 
 ---
 
@@ -36,7 +36,7 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
 
 ---
 
-## Matriz de Responsables Confirmada (Equipo de 5)
+## Matriz de Responsables Confirmada (Equipo de 4)
 
 | HU | Fase | Backend / Infra / IA | Frontend |
 | :--- | :---: | :--- | :--- |
@@ -44,33 +44,33 @@ Cuando apruebes este documento, propongo crear/organizar el tablero de Trello as
 | `HU-02` | Fase 0 | **Sebastian** (AWS EC2, RDS, S3, CloudFront, Nginx) | — |
 | `HU-03` | Fase 0 | **Camilo** (TypeORM, migraciones, seeds) | — |
 | `HU-04` | Fase 0 | — | **Sebastian** (Layouts 3 cols, Zustand, TanStack) |
-| `HU-05` | Fase 0 | **Samuel** (Lambda Sharp) + **Camilo** (Presigned URL) | **Sebastian** (`useS3Upload`) |
+| `HU-05` | Fase 0 | **Sebastian** (Lambda Sharp) + **Camilo** (Presigned URL) | **Sebastian** (`useS3Upload`) |
 | `HU-06` | Fase 1 | **Omar** | **Omar** |
 | `HU-07` | Fase 1 | **Camilo** | **Sebastian** |
 | `HU-08` | Fase 1 | **Camilo** | **Omar** |
 | `HU-09` | Fase 1 | **Jonathan** | **Jonathan** |
-| `HU-10` | Fase 1 | **Samuel** (`PdfGeneratorService`) + **Camilo** (`CvAccessGuard`) | **Jonathan** |
+| `HU-10` | Fase 1 | **Sebastian** (`PdfGeneratorService`) + **Camilo** (`CvAccessGuard`) | **Jonathan** |
 | `HU-11` | Fase 1 | **Omar** | **Omar** |
 | `HU-12` | Fase 1 | **Camilo** | **Omar** |
 | `HU-13` | Fase 1 | **Camilo** | **Jonathan** |
 | `HU-14` | Fase 2 | **Camilo** | **Jonathan** |
 | `HU-15` | Fase 2 | **Jonathan** | **Jonathan** |
 | `HU-16` | Fase 2 | **Jonathan** | **Jonathan** |
-| `HU-17` | Fase 2 | **Samuel** (IA síncrona 2.5s + reportes) | **Jonathan** |
-| `HU-18` | Fase 2 | **Samuel** (Cola + Few-Shot + Cron 15d) | **Omar** |
+| `HU-17` | Fase 2 | **Sebastian** (IA síncrona 2.5s + reportes) | **Jonathan** |
+| `HU-18` | Fase 2 | **Camilo** (Cola + Few-Shot + Cron 15d) | **Omar** |
 | `HU-19` | Fase 3 | **Camilo** | **Omar** |
 | `HU-20` | Fase 3 | **Camilo** (Lock `RN-01` + Alerta TL DEV) | **Omar** |
 | `HU-21` | Fase 3 | **Omar** | **Omar** |
 | `HU-22` | Fase 3 | **Omar** | **Omar** |
 | `HU-23` | Fase 4 | **Camilo** (Socket.IO Gateway + Chat) | **Sebastian** |
-| `HU-24` | Fase 4 | **Samuel** (Worker IA Chat silencioso) | — |
-| `HU-25` | Fase 4 | **Samuel** (Jitsi metadata) | **Sebastian** (Jitsi + Excalidraw) |
+| `HU-24` | Fase 4 | **Jonathan** (Worker IA Chat silencioso) | — |
+| `HU-25` | Fase 4 | **Sebastian** (Jitsi metadata + Jitsi/Excalidraw) | **Sebastian** (Jitsi + Excalidraw) |
 | `HU-26` | Fase 4 | **Sebastian** (Notifications + EventEmitter) | **Sebastian** |
 | `HU-27` | Fase 4 | **Omar** | **Omar** |
 | `HU-28` | Fase 4 | **Omar** | **Omar** |
 | `HU-29` | Fase 4 | **Sebastian** (`ShortlistTokenGuard` + Showcase API) | **Sebastian** |
-| `HU-30` | Post-MVP | **Samuel** *(Fase 2)* | — |
-| `HU-31` | Fase 5 | **Camilo** + **Samuel** | **Jonathan** + **Omar** |
+| `HU-30` | Post-MVP | **Por asignar** *(Fase 2)* | — |
+| `HU-31` | Fase 5 | **Camilo** + **Jonathan** | **Jonathan** + **Omar** |
 | `HU-32` | Fase 5 | **Todo el equipo** (coordina **Sebastian**) | **Todo el equipo** (coordina **Sebastian**) |
 
 ---
