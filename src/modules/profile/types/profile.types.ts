@@ -1,8 +1,10 @@
+import type { Role } from '@/shared/types/api.types';
 
 /**
  * Represents the available user roles in the platform.
+ * Aliased from the shared API contract to avoid duplicating the union.
  */
-export type UserRole = 'CODER' | 'GRADUATE' | 'TL' | 'ADMIN';
+export type UserRole = Role;
 
 /**
  * Represents a technical skill associated with a user's profile.
@@ -14,48 +16,36 @@ export interface ProfileSkill {
 
 /**
  * Represents a recent activity entry shown in the profile timeline.
+ * Not yet defined in contracts/api-and-events.md: only served by the dev mock.
  */
 export interface ProfileActivity {
   id: string;
   text: string;
-  time_es: string;
-  time_en: string;
-}
-
-/**
- * Extended profile data that is not part of the authenticated session.
- */
-export interface ProfileDetails {
-  bio_es: string;
-  bio_en: string | null;
-  github_url: string | null;
-  linkedin_url: string | null;
-  skills: ProfileSkill[];
-  location?: string | null;
-  cohort?: string | null;
-  clan?: string | null;
-  recent_activity?: ProfileActivity[];
+  timeEs: string;
+  timeEn: string;
 }
 
 /**
  * Represents the technical profile returned by:
  * GET /api/v1/users/:id
+ *
+ * Fields marked optional are UI extras not yet specified by the contract.
  */
 export interface UserProfile {
   id: string;
-  full_name: string;
+  fullName: string;
   role: UserRole;
-  bio_es: string;
-  bio_en: string | null;
-  github_url: string | null;
-  linkedin_url: string | null;
-  avatar_url: string | null;
+  bioEs: string;
+  bioEn: string | null;
+  githubUrl: string | null;
+  linkedinUrl: string | null;
+  avatarUrl: string | null;
   skills: ProfileSkill[];
   email?: string | null;
   location?: string | null;
   cohort?: string | null;
   clan?: string | null;
-  recent_activity?: ProfileActivity[];
+  recentActivity?: ProfileActivity[];
 }
 
 /**
@@ -63,10 +53,10 @@ export interface UserProfile {
  * PATCH /api/v1/users/me
  */
 export interface UpdateMyProfilePayload {
-  bio_es?: string;
-  bio_en?: string | null;
-  github_url?: string | null;
-  linkedin_url?: string | null;
-  avatar_url?: string | null;
-  skills?: ProfileSkill[];
+  bioEs?: string;
+  bioEn?: string | null;
+  githubUrl?: string | null;
+  linkedinUrl?: string | null;
+  avatarUrl?: string | null;
+  skillIds?: string[];
 }

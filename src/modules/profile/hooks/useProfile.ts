@@ -14,37 +14,41 @@ export const PROFILE_QUERY_KEYS = {
 };
 
 /**
- * Retrieves the technical profile of the authenticated user.
- * Identity data is read from auth.store.
+ * Retrieves the technical profile of the authenticated user (GET /users/:id).
+ * The user id is read from auth.store.
  */
 export function useProfile() {
-  const user = useAuthStore((state) => state.user);
+  const userId = useAuthStore((state) => state.user?.id);
 
   return useQuery({
-    queryKey: PROFILE_QUERY_KEYS.detail(user?.id ?? ''),
-    queryFn: () => profileService.getProfile(user!),
-    enabled: Boolean(user),
+    queryKey: PROFILE_QUERY_KEYS.detail(userId ?? ''),
+    queryFn: () => {
+      if (!userId) throw new Error('Not authenticated');
+      return profileService.getProfile(userId);
+    },
+    enabled: Boolean(userId),
   });
 }
 
 /**
- * Updates the authenticated user's technical profile.
+ * Updates the authenticated user's technical profile (PATCH /users/me),
+ * then refetches it and keeps the session avatar in sync.
  */
 export function useUpdateMyProfile() {
   const queryClient = useQueryClient();
-  const user = useAuthStore((state) => state.user);
 
   return useMutation({
-    mutationFn: (payload: UpdateMyProfilePayload) => {
-      if (!user) throw new Error('Not authenticated');
-      return profileService.updateMyProfile(user, payload);
-    },
+    mutationFn: (payload: UpdateMyProfilePayload) => profileService.updateMyProfile(payload),
 
-    onSuccess: (updatedProfile) => {
-      queryClient.setQueryData(
-        PROFILE_QUERY_KEYS.detail(updatedProfile.id),
-        updatedProfile,
-      );
+    onSuccess: async (_data, payload) => {
+      const { user, setUser } = useAuthStore.getState();
+      if (!user) return;
+
+      if (payload.avatarUrl !== undefined && payload.avatarUrl !== user.avatarUrl) {
+        setUser({ ...user, avatarUrl: payload.avatarUrl });
+      }
+
+      await queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEYS.detail(user.id) });
     },
   });
 }

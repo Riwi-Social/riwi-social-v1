@@ -48,12 +48,12 @@ export function ProfileHeader({ profile, isEditing, onEdit }: ProfileHeaderProps
 
       <div className="relative flex flex-wrap items-start justify-between gap-4 px-4 sm:px-7 pb-6">
         <div className="flex items-start gap-4">
-          <ProfileAvatar name={profile.full_name} avatarUrl={profile.avatar_url} />
+          <ProfileAvatar name={profile.fullName} avatarUrl={profile.avatarUrl} />
 
           <div className="pt-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-2xl font-bold tracking-tight text-fg">
-                {profile.full_name}
+                {profile.fullName}
               </h1>
               <Badge variant="primary" size="xs">
                 {profile.role}

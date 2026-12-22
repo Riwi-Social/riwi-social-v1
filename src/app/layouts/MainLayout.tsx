@@ -52,7 +52,7 @@ export function MainLayout() {
   const drawerRef = useRef<HTMLDialogElement | null>(null);
 
   const { pathname } = useLocation();
-  const isProfileRoute = pathname === '/profile';
+  const isProfileRoute = pathname === '/profile' || pathname.startsWith('/profile/');
 
   useEffect(() => {
     const dialog = drawerRef.current;

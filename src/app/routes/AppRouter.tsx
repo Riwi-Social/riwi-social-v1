@@ -98,15 +98,7 @@ export function AppRouter() {
               }
             />
             <Route path="/profile" element={<ProfilePage />} />
-            <Route
-              path="/profile/edit"
-              element={
-                <PlaceholderView
-                  title="Editar Perfil"
-                  description="Formulario de edición de perfil bilingüe con validación y subida de avatar (HU-09 / HU-10)."
-                />
-              }
-            />
+            <Route path="/profile/edit" element={<ProfilePage />} />
           </Route>
         </Route>
 

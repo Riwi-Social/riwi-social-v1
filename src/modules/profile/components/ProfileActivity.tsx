@@ -36,7 +36,7 @@ export function ProfileActivity({ items }: ProfileActivityProps) {
                 <div>
                   <p className="text-xs font-semibold text-fg">{item.text}</p>
                   <p className="mt-1 text-[10px] text-fg-muted">
-                    {en ? item.time_en : item.time_es}
+                    {en ? item.timeEn : item.timeEs}
                   </p>
                 </div>
               </li>
