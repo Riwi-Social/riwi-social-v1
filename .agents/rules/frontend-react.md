@@ -17,7 +17,8 @@ description: Reglas estrictas de desarrollo Frontend (React 19, TypeScript, Tail
    - Usar `useS3Upload`: solicita Presigned URL a `POST /api/v1/storage/presigned-url`, sube binario vía `PUT` a S3 y envía solo la key optimizada.
 4. **UI, Responsividad y Bilingüismo:**
    - Usar **Tailwind CSS v4** y los tokens semánticos / primitivos UI definidos en `docs/DESIGN_SYSTEM.md` (`@/components/ui`, `bg-app`, `bg-surface`, `text-fg`, `border-subtle`, `riwi-primary`), evitando colores hardcodeados para soportar Light/Dark mode.
-   - `MainLayout`: 3 columnas en escritorio, 1 columna con bottom bar y drawer en móvil.
+   - **Mobile-First obligatorio:** Maquetar primero para móvil (1 columna, sin scroll horizontal, controles táctiles cómodos) y escalar progresivamente con `sm:`, `md:`, `lg:`.
+   - `MainLayout`: 1 columna con bottom bar y drawer en móvil, escalando a 3 columnas en escritorio (`lg:`).
    - El selector `ES/EN` aplica solo en Perfil, `/showcase/:token` y descarga de CV PDF (`RN-14`).
    - Toda vista asíncrona debe manejar estados `loading`, `empty` y `error`.
 5. **Arquitectura Modular y Anti-Acoplamiento:**

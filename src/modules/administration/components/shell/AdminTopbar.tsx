@@ -1,9 +1,8 @@
 import { NavLink } from 'react-router-dom';
 import { Bell, Menu } from 'lucide-react';
-import { Avatar, ThemeToggle } from '@/components/ui';
+import { Avatar, RiwiLogo, ThemeToggle } from '@/components/ui';
 import type { Role } from '@/shared/types/api.types';
 import { useAuthStore } from '@/store/auth.store';
-import { AdminLogo } from './AdminLogo';
 
 const ROLE_LABELS: Record<Role, string> = {
   ADMIN: 'Administrador',
@@ -38,7 +37,7 @@ export function AdminTopbar({ onOpenMenu, isMenuOpen }: AdminTopbarProps) {
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
       </button>
-      <AdminLogo className="h-10 lg:hidden" />
+      <RiwiLogo size="sm" className="lg:hidden" />
 
       <div className="ml-auto flex items-center gap-2 sm:gap-3">
         <ThemeToggle />

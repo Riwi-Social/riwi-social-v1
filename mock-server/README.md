@@ -14,7 +14,7 @@ npm run dev:mock    # React (vite --mode mock) + JSON Server, juntos
 
 O por separado: `npm run mock:api` (API) y `npx vite --mode mock` (web). `npm run dev` **no cambia**: sigue apuntando a `VITE_API_URL` (por defecto `http://localhost:3000/api/v1`).
 
-El modo mock solo cambia una variable: `.env.mock` define `VITE_API_URL=http://localhost:3001/api/v1`. Para volver al backend real basta usar `npm run dev`.
+`.env.mock` define `VITE_API_URL=http://localhost:3001/api/v1` y `VITE_ENABLE_AUTH_MOCK=true` (JSON Server no implementa `/auth`). Para entrar al panel usa `admin@riwi.io` (gestión) o `tl@riwi.io` (solo lectura) con cualquier contraseña; ver `docs/DEV_AUTH_MOCK.md`. Para volver al backend real basta usar `npm run dev`.
 
 ## Cómo funciona la persistencia
 

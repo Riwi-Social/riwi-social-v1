@@ -40,7 +40,7 @@ export function AdminLayout() {
   }, [closeMobileDrawer]);
 
   return (
-    <div className="min-h-dvh bg-app text-fg lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-app text-fg lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
       <aside className="hidden border-r border-subtle bg-surface lg:block">
         <div className="sticky top-0 h-dvh overflow-y-auto">
           <AdminSidebar />
@@ -49,7 +49,7 @@ export function AdminLayout() {
 
       <div className="flex min-w-0 flex-col">
         <AdminTopbar onOpenMenu={openMobileDrawer} isMenuOpen={isMobileDrawerOpen} />
-        <main className="min-w-0 flex-1 p-4 lg:p-8">
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
           <div className="mx-auto max-w-7xl">
             <Outlet />
           </div>

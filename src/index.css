@@ -102,7 +102,20 @@
   --color-status-info: var(--status-info);
   --color-status-info-soft: var(--status-info-soft);
 
-  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Open Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk", "Open Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
 }
 
 /* Native <dialog> mobile navigation drawer & modal reset */
@@ -119,9 +132,15 @@
   overflow: visible;
 }
 
+.riwi-drawer:modal {
+  overscroll-behavior: contain;
+}
+
 .riwi-drawer::backdrop {
-  background: rgb(15 23 42 / 0.55);
+  background: rgb(11 14 23 / 0.6);
   backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 /* Interactive controls show the pointer cursor; disabled ones keep the default/not-allowed cursor. */

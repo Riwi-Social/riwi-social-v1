@@ -3,12 +3,14 @@ import {
   ArrowLeft,
   Briefcase,
   GraduationCap,
+  LogOut,
   ShieldAlert,
   Users,
   X,
   type LucideIcon,
 } from 'lucide-react';
-import { AdminLogo } from './AdminLogo';
+import { RiwiLogo } from '@/components/ui';
+import { useLogout } from '@/modules/auth/hooks/useAuth';
 
 interface AdminNavItem {
   to: string;
@@ -34,12 +36,17 @@ interface AdminSidebarProps {
   onClose?: () => void;
 }
 
-/** Administration sidebar: logo, session card, navigation and the way back to the feed. */
+/** Administration sidebar: logo, session card, navigation, way back to the feed and logout. */
 export function AdminSidebar({ onNavigate, onClose }: AdminSidebarProps) {
+  const logout = useLogout();
+
   return (
     <div className="flex h-full flex-col gap-5 p-4">
       <div className="flex items-center justify-between gap-2 px-1">
-        <AdminLogo />
+        <div className="space-y-1">
+          <RiwiLogo size="sm" />
+          <p className="text-xs font-semibold text-fg-muted">Panel Admin / TL</p>
+        </div>
         {onClose ? (
           <button
             type="button"
@@ -83,7 +90,7 @@ export function AdminSidebar({ onNavigate, onClose }: AdminSidebarProps) {
         </ul>
       </nav>
 
-      <div className="border-t border-subtle pt-3">
+      <div className="space-y-1 border-t border-subtle pt-3">
         <NavLink
           to="/"
           onClick={onNavigate}
@@ -92,6 +99,14 @@ export function AdminSidebar({ onNavigate, onClose }: AdminSidebarProps) {
           <ArrowLeft className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span>Volver al Feed</span>
         </NavLink>
+        <button
+          type="button"
+          onClick={logout}
+          className={`${LINK_BASE} w-full text-fg-secondary hover:bg-status-danger-soft hover:text-status-danger`}
+        >
+          <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
+          <span>Cerrar sesión</span>
+        </button>
       </div>
     </div>
   );
