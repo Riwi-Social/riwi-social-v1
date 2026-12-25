@@ -21,18 +21,18 @@ const INITIAL_VALUES: UserFormValues = {
   academicGroupId: '',
 };
 
-interface CreateUserFormProps {
-  onBack: () => void;
-}
-
 /** Individual user registration (HU-08). */
-export function CreateUserForm({ onBack }: CreateUserFormProps) {
+export function CreateUserForm() {
   const [values, setValues] = useState(INITIAL_VALUES);
   const [clientErrors, setClientErrors] = useState<UserFormErrors>({});
   const createUser = useCreateUser();
 
   if (createUser.data) {
-    return <CreatedUserSummary user={createUser.data} onBack={onBack} />;
+    const startOver = () => {
+      setValues(INITIAL_VALUES);
+      createUser.reset();
+    };
+    return <CreatedUserSummary user={createUser.data} onBack={startOver} />;
   }
 
   const serverErrors = createUser.error ? mapCreateUserError(createUser.error) : null;

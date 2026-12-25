@@ -1,15 +1,18 @@
-import { useRef, useState, type ChangeEvent } from 'react';
-import { FileUp, Trash2 } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Download, Trash2 } from 'lucide-react';
 import { Button, Skeleton } from '@/components/ui';
 import { useBulkUploadUsers } from '../hooks/useUserProvisioning';
 import { mapBulkUploadError } from '../utils/bulk-upload-errors';
 import { MAX_CSV_BYTES, parseCsvPreview, type CsvPreview } from '../utils/csv-preview';
+import { downloadCsvTemplate, SAMPLE_CSV } from '../utils/csv-template';
 import { BulkUploadResult } from './BulkUploadResult';
+import { CsvDropzone } from './CsvDropzone';
 import { RowErrorList } from './RowErrorList';
 import { UsersTable } from './UsersTable';
 
 interface Selection {
-  file: File;
+  /** Null for the local sample data, which cannot be submitted. */
+  file: File | null;
   preview: CsvPreview | null;
   fileError: string | null;
 }
@@ -33,7 +36,6 @@ async function readSelection(file: File): Promise<Selection> {
 
 /** Bulk provisioning from a CSV file with local preview (HU-08). */
 export function BulkUploadPanel() {
-  const inputRef = useRef<HTMLInputElement>(null);
   const latestFileRef = useRef<File | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [isReading, setIsReading] = useState(false);
@@ -46,13 +48,18 @@ export function BulkUploadPanel() {
     bulkUpload.reset();
   };
 
-  const handleChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    // Allows picking the same file again after fixing it.
-    event.target.value = '';
-    if (!file) return;
-
+  const loadSample = () => {
     clear();
+    setSelection({ file: null, preview: parseCsvPreview(SAMPLE_CSV), fileError: null });
+  };
+
+  const handleFiles = async ([file, ...others]: File[]) => {
+    clear();
+    if (others.length > 0) {
+      setSelection({ file, preview: null, fileError: 'Selecciona un solo archivo CSV.' });
+      return;
+    }
+
     latestFileRef.current = file;
     setIsReading(true);
     const next = await readSelection(file);
@@ -71,49 +78,53 @@ export function BulkUploadPanel() {
     ...(preview?.errors.map((error) => error.row) ?? []),
     ...(serverError?.rowErrors.map((error) => error.row) ?? []),
   ]);
-  const canSubmit = Boolean(preview && preview.errors.length === 0);
+  const file = selection?.file ?? null;
+  const isSample = selection !== null && file === null;
+  const canSubmit = Boolean(file && preview && preview.errors.length === 0);
 
   return (
     <div className="mt-5 space-y-4">
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".csv,text/csv"
-        className="hidden"
-        onChange={(event) => void handleChange(event)}
-      />
-
-      <p className="text-xs break-words text-fg-muted">
-        Columnas: fullName, email, role, documentNumber, tlArea (solo TL) y academicGroupId
-        (opcional). Separadas por coma, UTF-8, máximo 200 usuarios y 2 MB.
-      </p>
-
-      {selection ? (
-        <p className="text-sm font-semibold break-all text-fg">{selection.file.name}</p>
-      ) : null}
-
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button
           variant="outline"
-          className="cursor-pointer"
-          leftIcon={<FileUp className="h-4 w-4" aria-hidden="true" />}
-          onClick={() => inputRef.current?.click()}
+          className="cursor-pointer border-riwi-primary! text-riwi-primary!"
+          leftIcon={<Download className="h-4 w-4" aria-hidden="true" />}
+          onClick={downloadCsvTemplate}
+        >
+          Descargar plantilla
+        </Button>
+        <Button
+          variant="outline"
+          className="cursor-pointer border-strong!"
+          onClick={loadSample}
           disabled={bulkUpload.isPending}
         >
-          {selection ? 'Cambiar archivo' : 'Seleccionar archivo CSV'}
+          Cargar datos de ejemplo
         </Button>
-        {selection ? (
+      </div>
+
+      <CsvDropzone
+        onFiles={(files) => void handleFiles(files)}
+        disabled={bulkUpload.isPending}
+      />
+
+      {selection ? (
+        <div className="flex flex-col gap-2 rounded-xl border border-subtle px-3.5 py-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm font-semibold break-words text-fg [overflow-wrap:anywhere]">
+            {file ? file.name : 'Datos de ejemplo (solo vista previa, no se envían)'}
+          </p>
           <Button
             variant="ghost"
-            className="cursor-pointer"
+            size="sm"
+            className="shrink-0 cursor-pointer"
             leftIcon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
             onClick={clear}
             disabled={bulkUpload.isPending}
           >
-            Retirar archivo
+            {isSample ? 'Retirar ejemplo' : 'Retirar archivo'}
           </Button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       {isReading ? <Skeleton className="h-24 w-full" /> : null}
 
@@ -163,12 +174,12 @@ export function BulkUploadPanel() {
         />
       ) : null}
 
-      {selection ? (
+      {file ? (
         <Button
           className="w-full cursor-pointer sm:w-auto"
           isLoading={bulkUpload.isPending}
           disabled={!canSubmit}
-          onClick={() => bulkUpload.mutate(selection.file)}
+          onClick={() => bulkUpload.mutate(file)}
         >
           {preview && canSubmit ? `Cargar usuarios (${preview.rows.length})` : 'Cargar usuarios'}
         </Button>

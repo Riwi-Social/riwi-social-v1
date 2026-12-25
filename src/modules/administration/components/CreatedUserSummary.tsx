@@ -44,7 +44,7 @@ export function CreatedUserSummary({ user, onBack }: CreatedUserSummaryProps) {
       </p>
 
       <Button className="w-full cursor-pointer sm:w-auto" onClick={onBack} autoFocus>
-        Volver a las opciones
+        Registrar otro usuario
       </Button>
     </div>
   );
