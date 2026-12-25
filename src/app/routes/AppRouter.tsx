@@ -6,6 +6,7 @@ import { ShowcaseLayout } from '@/app/layouts/ShowcaseLayout';
 import { GuestRoute, ProtectedRoute } from '@/app/routes/ProtectedRoute';
 import { Card } from '@/components/ui';
 import { ChangePasswordPage } from '@/modules/auth/pages/ChangePasswordPage';
+import { UsersPage } from '@/modules/administration/pages/UsersPage';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
 
 function PlaceholderView({ title, description }: { title: string; description: string }) {
@@ -129,15 +130,9 @@ export function AppRouter() {
                 />
               }
             />
-            <Route
-              path="users"
-              element={
-                <PlaceholderView
-                  title="Usuarios y Carga CSV"
-                  description="Aprovisionamiento masivo CSV (~200 coders), desactivación y graduación (HU-08 / HU-12)."
-                />
-              }
-            />
+            <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+              <Route path="users" element={<UsersPage />} />
+            </Route>
             <Route
               path="moderation"
               element={
