@@ -19,10 +19,12 @@ export class ApiClientError extends Error {
 interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
   skipAuth?: boolean;
+  /** Overrides VITE_API_URL, e.g. for the simulated HU-12 backend. */
+  baseUrl?: string;
 }
 
 async function request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-  const { body, headers, skipAuth = false, ...rest } = options;
+  const { body, headers, skipAuth = false, baseUrl = API_BASE_URL, ...rest } = options;
   const token = useAuthStore.getState().accessToken;
 
   const requestHeaders = new Headers(headers);
@@ -34,7 +36,7 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
   }
 
   const normalizedPath = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
-  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
+  const response = await fetch(`${baseUrl}${normalizedPath}`, {
     ...rest,
     headers: requestHeaders,
     body:

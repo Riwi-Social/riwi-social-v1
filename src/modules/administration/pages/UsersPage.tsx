@@ -4,6 +4,7 @@ import { Button, Card } from '@/components/ui';
 import { BulkUploadPanel } from '../components/BulkUploadPanel';
 import { CreateUserForm } from '../components/CreateUserForm';
 import { ProvisionDialog } from '../components/ProvisionDialog';
+import { UserLifecycleList } from '../components/UserLifecycleList';
 
 type ProvisionModal = 'bulk' | 'individual';
 
@@ -38,6 +39,8 @@ export function UsersPage() {
           </Button>
         </div>
       </Card>
+
+      <UserLifecycleList />
 
       <ProvisionDialog
         isOpen={openModal === 'bulk'}

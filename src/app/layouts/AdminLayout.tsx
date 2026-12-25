@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import {
   ArrowLeft,
   Briefcase,
+  CalendarRange,
   GraduationCap,
   LogOut,
   ShieldAlert,
@@ -14,6 +15,7 @@ import { useAuthStore } from '@/store/auth.store';
 const ADMIN_ITEMS = [
   { to: '/admin', label: 'Gestión Académica', icon: GraduationCap, end: true },
   { to: '/admin/users', label: 'Usuarios y CSV', icon: Users, adminOnly: true },
+  { to: '/admin/cohorts', label: 'Cohortes', icon: CalendarRange, adminOnly: true },
   { to: '/admin/moderation', label: 'Moderación IA', icon: ShieldAlert },
   { to: '/admin/employability', label: 'Talento y Shortlists', icon: Briefcase },
 ];

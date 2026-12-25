@@ -6,6 +6,7 @@ import { ShowcaseLayout } from '@/app/layouts/ShowcaseLayout';
 import { GuestRoute, ProtectedRoute } from '@/app/routes/ProtectedRoute';
 import { Card } from '@/components/ui';
 import { ChangePasswordPage } from '@/modules/auth/pages/ChangePasswordPage';
+import { CohortsPage } from '@/modules/administration/pages/CohortsPage';
 import { UsersPage } from '@/modules/administration/pages/UsersPage';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
 
@@ -132,6 +133,7 @@ export function AppRouter() {
             />
             <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
               <Route path="users" element={<UsersPage />} />
+              <Route path="cohorts" element={<CohortsPage />} />
             </Route>
             <Route
               path="moderation"
