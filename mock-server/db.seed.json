@@ -1,0 +1,722 @@
+{
+  "cohorts": [
+    {
+      "id": "cohort-001",
+      "name": "Cohorte 5",
+      "startDate": "2026-01-15T00:00:00.000Z",
+      "endDate": "2026-12-15T00:00:00.000Z",
+      "currentPhase": "GRADUATED",
+      "status": "FINISHED"
+    },
+    {
+      "id": "cohort-002",
+      "name": "Cohorte 6",
+      "startDate": "2026-06-01T00:00:00.000Z",
+      "endDate": "2027-05-30T00:00:00.000Z",
+      "currentPhase": "BASIC",
+      "status": "ACTIVE"
+    },
+    {
+      "id": "cohort-003",
+      "name": "Cohorte 4",
+      "startDate": "2025-01-15T00:00:00.000Z",
+      "endDate": "2025-12-15T00:00:00.000Z",
+      "currentPhase": "GRADUATED",
+      "status": "FINISHED"
+    }
+  ],
+  "academic-groups": [
+    {
+      "id": "group-001",
+      "cohortId": "cohort-001",
+      "name": "Clan Node Nest AM",
+      "type": "CLAN",
+      "specialty": "Node Nest AM"
+    },
+    {
+      "id": "group-002",
+      "cohortId": "cohort-001",
+      "name": "Ruta Frontend",
+      "type": "ROUTE",
+      "specialty": "Frontend TS"
+    },
+    {
+      "id": "group-003",
+      "cohortId": "cohort-001",
+      "name": "Clan Artificial Intelligence",
+      "type": "CLAN",
+      "specialty": "AI"
+    },
+    {
+      "id": "group-004",
+      "cohortId": "cohort-002",
+      "name": "Clan Node Nest PM",
+      "type": "CLAN",
+      "specialty": "Node Nest PM"
+    },
+    {
+      "id": "group-005",
+      "cohortId": "cohort-002",
+      "name": "Ruta Data Analytics",
+      "type": "ROUTE",
+      "specialty": "Data Analytics"
+    }
+  ],
+  "users": [
+    {
+      "id": "user-001",
+      "fullName": "Carlos Rodríguez",
+      "email": "carlos.rodriguez@riwi.io",
+      "role": "TL",
+      "tlArea": "DEV",
+      "status": "ACTIVE",
+      "cohortId": null,
+      "academicGroupId": null,
+      "avatarUrl": null
+    },
+    {
+      "id": "user-002",
+      "fullName": "Laura Martínez",
+      "email": "laura.martinez@riwi.io",
+      "role": "TL",
+      "tlArea": "HSE",
+      "status": "ACTIVE",
+      "cohortId": null,
+      "academicGroupId": null,
+      "avatarUrl": null
+    },
+    {
+      "id": "user-003",
+      "fullName": "Andrés Pérez",
+      "email": "andres.perez@riwi.io",
+      "role": "TL",
+      "tlArea": "ENGLISH",
+      "status": "ACTIVE",
+      "cohortId": null,
+      "academicGroupId": null,
+      "avatarUrl": null
+    },
+    {
+      "id": "user-004",
+      "fullName": "María González",
+      "email": "maria.gonzalez@riwi.io",
+      "role": "TL",
+      "tlArea": "DEV",
+      "status": "ACTIVE",
+      "cohortId": null,
+      "academicGroupId": null,
+      "avatarUrl": null
+    },
+    {
+      "id": "user-005",
+      "fullName": "Administrador Riwi",
+      "email": "admin@riwi.io",
+      "role": "ADMIN",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": null,
+      "academicGroupId": null,
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-001",
+      "fullName": "Valentina Arias",
+      "email": "valentina.arias1@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-001",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-002",
+      "fullName": "Mateo Ortiz",
+      "email": "mateo.ortiz2@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-001",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-003",
+      "fullName": "Isabella Cardona",
+      "email": "isabella.cardona3@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-001",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-004",
+      "fullName": "Santiago Betancur",
+      "email": "santiago.betancur4@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-001",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-005",
+      "fullName": "Mariana Gómez",
+      "email": "mariana.gomez5@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-001",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-006",
+      "fullName": "Sebastián Torres",
+      "email": "sebastian.torres6@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-001",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-007",
+      "fullName": "Camila Giraldo",
+      "email": "camila.giraldo7@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-001",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-008",
+      "fullName": "Daniel Jaramillo",
+      "email": "daniel.jaramillo8@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-001",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-009",
+      "fullName": "Sofía Castro",
+      "email": "sofia.castro9@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-001",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-010",
+      "fullName": "Samuel Mejía",
+      "email": "samuel.mejia10@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-001",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-011",
+      "fullName": "Luciana Quintero",
+      "email": "luciana.quintero11@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-001",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-012",
+      "fullName": "Andrés Ríos",
+      "email": "andres.rios12@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-001",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-013",
+      "fullName": "Gabriela Restrepo",
+      "email": "gabriela.restrepo13@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "INACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-002",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-014",
+      "fullName": "Nicolás Londoño",
+      "email": "nicolas.londono14@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-002",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-015",
+      "fullName": "Paula Marín",
+      "email": "paula.marin15@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-002",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-016",
+      "fullName": "Felipe Vargas",
+      "email": "felipe.vargas16@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-002",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-017",
+      "fullName": "Juliana Herrera",
+      "email": "juliana.herrera17@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-002",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-018",
+      "fullName": "Tomás Ospina",
+      "email": "tomas.ospina18@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-002",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-019",
+      "fullName": "Daniela Acosta",
+      "email": "daniela.acosta19@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-002",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-020",
+      "fullName": "Alejandro Molina",
+      "email": "alejandro.molina20@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-002",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-021",
+      "fullName": "Natalia Zapata",
+      "email": "natalia.zapata21@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-002",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-022",
+      "fullName": "Emilio Cano",
+      "email": "emilio.cano22@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-002",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-023",
+      "fullName": "Laura Díaz",
+      "email": "laura.diaz23@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-003",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-024",
+      "fullName": "Julián Salazar",
+      "email": "julian.salazar24@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-003",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-025",
+      "fullName": "Manuela Duque",
+      "email": "manuela.duque25@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-003",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-026",
+      "fullName": "Esteban Arias",
+      "email": "esteban.arias26@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "INACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-003",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-027",
+      "fullName": "Salomé Ortiz",
+      "email": "salome.ortiz27@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-003",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-028",
+      "fullName": "David Cardona",
+      "email": "david.cardona28@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-003",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-029",
+      "fullName": "Antonia Betancur",
+      "email": "antonia.betancur29@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-003",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-030",
+      "fullName": "Simón Gómez",
+      "email": "simon.gomez30@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-003",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-031",
+      "fullName": "Valentina Salazar",
+      "email": "valentina.salazar31@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-003",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-032",
+      "fullName": "Mateo Duque",
+      "email": "mateo.duque32@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-003",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-033",
+      "fullName": "Isabella Arias",
+      "email": "isabella.arias33@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-001",
+      "academicGroupId": "group-003",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-034",
+      "fullName": "Santiago Ortiz",
+      "email": "santiago.ortiz34@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-004",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-035",
+      "fullName": "Mariana Cardona",
+      "email": "mariana.cardona35@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-004",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-036",
+      "fullName": "Sebastián Betancur",
+      "email": "sebastian.betancur36@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-004",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-037",
+      "fullName": "Camila Gómez",
+      "email": "camila.gomez37@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-004",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-038",
+      "fullName": "Daniel Torres",
+      "email": "daniel.torres38@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-004",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-039",
+      "fullName": "Sofía Giraldo",
+      "email": "sofia.giraldo39@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "INACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-004",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-040",
+      "fullName": "Samuel Jaramillo",
+      "email": "samuel.jaramillo40@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-004",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-041",
+      "fullName": "Luciana Castro",
+      "email": "luciana.castro41@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-004",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-042",
+      "fullName": "Andrés Mejía",
+      "email": "andres.mejia42@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-004",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-043",
+      "fullName": "Gabriela Quintero",
+      "email": "gabriela.quintero43@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-005",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-044",
+      "fullName": "Nicolás Ríos",
+      "email": "nicolas.rios44@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-005",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-045",
+      "fullName": "Paula Restrepo",
+      "email": "paula.restrepo45@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-005",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-046",
+      "fullName": "Felipe Londoño",
+      "email": "felipe.londono46@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-005",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-047",
+      "fullName": "Juliana Marín",
+      "email": "juliana.marin47@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-005",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-048",
+      "fullName": "Tomás Vargas",
+      "email": "tomas.vargas48@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-005",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-049",
+      "fullName": "Daniela Herrera",
+      "email": "daniela.herrera49@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-005",
+      "avatarUrl": null
+    },
+    {
+      "id": "coder-050",
+      "fullName": "Alejandro Ospina",
+      "email": "alejandro.ospina50@example.com",
+      "role": "CODER",
+      "tlArea": null,
+      "status": "ACTIVE",
+      "cohortId": "cohort-002",
+      "academicGroupId": "group-005",
+      "avatarUrl": null
+    }
+  ],
+  "academic-group-tls": [
+    {
+      "id": "group-tl-001",
+      "academicGroupId": "group-001",
+      "tlId": "user-001"
+    },
+    {
+      "id": "group-tl-002",
+      "academicGroupId": "group-001",
+      "tlId": "user-002"
+    },
+    {
+      "id": "group-tl-003",
+      "academicGroupId": "group-001",
+      "tlId": "user-003"
+    },
+    {
+      "id": "group-tl-004",
+      "academicGroupId": "group-002",
+      "tlId": "user-001"
+    },
+    {
+      "id": "group-tl-005",
+      "academicGroupId": "group-002",
+      "tlId": "user-003"
+    },
+    {
+      "id": "group-tl-006",
+      "academicGroupId": "group-003",
+      "tlId": "user-004"
+    },
+    {
+      "id": "group-tl-007",
+      "academicGroupId": "group-003",
+      "tlId": "user-002"
+    },
+    {
+      "id": "group-tl-008",
+      "academicGroupId": "group-004",
+      "tlId": "user-001"
+    },
+    {
+      "id": "group-tl-009",
+      "academicGroupId": "group-005",
+      "tlId": "user-003"
+    }
+  ],
+  "meta": {
+    "schemaVersion": 2
+  }
+}

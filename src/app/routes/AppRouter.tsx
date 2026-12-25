@@ -5,6 +5,7 @@ import { MainLayout } from '@/app/layouts/MainLayout';
 import { ShowcaseLayout } from '@/app/layouts/ShowcaseLayout';
 import { GuestRoute, ProtectedRoute } from '@/app/routes/ProtectedRoute';
 import { Card } from '@/components/ui';
+import { AcademicManagementPage } from '@/modules/administration';
 import { ChangePasswordPage } from '@/modules/auth/pages/ChangePasswordPage';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
 
@@ -120,15 +121,8 @@ export function AppRouter() {
         {/* Protected Admin & TL Supervision Layout */}
         <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'TL']} />}>
           <Route path="/admin" element={<AdminLayout />}>
-            <Route
-              index
-              element={
-                <PlaceholderView
-                  title="Gestión Académica"
-                  description="Cohortes, clanes/rutas y asignación de Team Leaders (HU-06)."
-                />
-              }
-            />
+            <Route index element={<Navigate to="/admin/academic" replace />} />
+            <Route path="academic" element={<AcademicManagementPage />} />
             <Route
               path="users"
               element={
