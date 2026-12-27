@@ -5,6 +5,7 @@ export { Card } from './Card';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export { Input } from './Input';
+export { Modal } from './Modal';
 export { RiwiLogo } from './RiwiLogo';
 export { Skeleton } from './Skeleton';
 export { ThemeToggle } from './ThemeToggle';

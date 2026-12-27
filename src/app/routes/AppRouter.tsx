@@ -5,6 +5,7 @@ import { MainLayout } from '@/app/layouts/MainLayout';
 import { ShowcaseLayout } from '@/app/layouts/ShowcaseLayout';
 import { GuestRoute, ProtectedRoute } from '@/app/routes/ProtectedRoute';
 import { Card } from '@/components/ui';
+import { ModerationPage } from '@/modules/administration/pages/ModerationPage';
 import { ChangePasswordPage } from '@/modules/auth/pages/ChangePasswordPage';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
 
@@ -140,12 +141,7 @@ export function AppRouter() {
             />
             <Route
               path="moderation"
-              element={
-                <PlaceholderView
-                  title="Cola de Moderación"
-                  description="Revisión de posts en UNDER_REVIEW y REPORTED (HU-18)."
-                />
-              }
+              element={<ModerationPage />}
             />
             <Route
               path="employability"

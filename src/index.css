@@ -116,6 +116,36 @@
   h3 {
     font-family: var(--font-display);
   }
+
+  /*
+   * Project rule: every interactive element shows the pointer cursor, in both themes.
+   * Tailwind v4 no longer does it for buttons. Utilities such as `disabled:cursor-not-allowed`
+   * still override this because they live in a later layer.
+   */
+  :where(
+    a[href],
+    button,
+    select,
+    summary,
+    input[type='button'],
+    input[type='submit'],
+    input[type='reset'],
+    input[type='checkbox'],
+    input[type='radio'],
+    input[type='file'],
+    label:has(input[type='checkbox'], input[type='radio'], input[type='file']),
+    [role='button'],
+    [role='menuitem'],
+    [role='tab'],
+    [role='option'],
+    [role='switch']
+  ):not(:disabled, [aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  :where(button, select, input):disabled {
+    cursor: not-allowed;
+  }
 }
 
 /* Native <dialog> mobile navigation drawer & modal reset */
@@ -141,4 +171,18 @@
   backdrop-filter: blur(2px);
   overflow: hidden;
   overscroll-behavior: contain;
+}
+
+/* Native <dialog> centered modal (components/ui/Modal) */
+.riwi-modal {
+  overscroll-behavior: contain;
+}
+
+.riwi-modal::backdrop {
+  background: rgb(11 14 23 / 0.45);
+  backdrop-filter: blur(4px);
+}
+
+html:has(.riwi-modal[open]) {
+  overflow: hidden;
 }
