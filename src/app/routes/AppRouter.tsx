@@ -8,6 +8,7 @@ import { Card } from '@/components/ui';
 import { ChangePasswordPage } from '@/modules/auth/pages/ChangePasswordPage';
 import { UsersPage } from '@/modules/administration/pages/UsersPage';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
+import { ShowcasePage } from '@/modules/employability/pages/ShowcasePage';
 
 function PlaceholderView({ title, description }: { title: string; description: string }) {
   return (
@@ -38,15 +39,7 @@ export function AppRouter() {
 
         {/* Public Corporate Showcase (RN-13 / RN-14 / RF-23) */}
         <Route element={<ShowcaseLayout />}>
-          <Route
-            path="/showcase/:token"
-            element={
-              <PlaceholderView
-                title="Portal Corporativo"
-                description="Vista pública de shortlist bilingüe protegida por token (HU-29)."
-              />
-            }
-          />
+          <Route path="/showcase/:token" element={<ShowcasePage />} />
         </Route>
 
         {/* Protected Main 3-Column App Layout */}
