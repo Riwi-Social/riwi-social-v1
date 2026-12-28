@@ -198,8 +198,8 @@ export function ProjectMeetingRoom({ projectId }: ProjectMeetingRoomProps) {
   return (
     <div className="space-y-4">
       <Card>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
+        <div className="flex flex-col gap-3">
+          <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="primary" className="gap-1">
                 <Video className="h-3.5 w-3.5" aria-hidden="true" />
@@ -216,17 +216,21 @@ export function ProjectMeetingRoom({ projectId }: ProjectMeetingRoomProps) {
             <h1 className="text-lg font-bold text-fg sm:text-xl">
               {data.projectTitle}
             </h1>
-            <p className="text-xs text-fg-muted">
-              Sala segura: <code className="font-mono">{data.roomName}</code> ·
+            <p className="text-xs leading-relaxed text-fg-muted">
+              Sala segura: <code className="font-mono break-all">{data.roomName}</code> ·
               Usa el botón de pizarra en la barra inferior para abrir Excalidraw.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Link to="/projects">
-              <Button type="button" variant="ghost" size="sm" className="gap-1.5">
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Proyectos</span>
+          <div className="flex flex-wrap items-center gap-2 border-t border-subtle pt-3">
+            <Link to="/projects" className="shrink-0">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                leftIcon={<ArrowLeft className="h-4 w-4" aria-hidden="true" />}
+              >
+                Proyectos
               </Button>
             </Link>
 
@@ -235,19 +239,27 @@ export function ProjectMeetingRoom({ projectId }: ProjectMeetingRoomProps) {
                 href={effectiveMeetingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="shrink-0"
               >
                 <Button
                   type="button"
                   variant="secondary"
                   size="sm"
-                  className="gap-1.5"
+                  rightIcon={<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />}
                 >
-                  <span>Abrir en nueva pestaña</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  Abrir en nueva pestaña
                 </Button>
               </a>
             ) : null}
           </div>
+
+          <p className="rounded-xl border border-subtle bg-muted/40 px-3 py-2 text-xs text-fg-secondary">
+            Nota: los servidores públicos como <code className="font-mono">meet.jit.si</code>{' '}
+            restringen el embebido en <code className="font-mono">iframe</code> mediante{' '}
+            <code className="font-mono">X-Frame-Options / CSP</code>. Si el navegador bloquea el
+            marco, usa <strong>Abrir en nueva pestaña</strong> o configura un servidor Jitsi propio en{' '}
+            <code className="font-mono">VITE_JITSI_DOMAIN</code>.
+          </p>
         </div>
       </Card>
 
@@ -267,9 +279,13 @@ export function ProjectMeetingRoom({ projectId }: ProjectMeetingRoomProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Button type="button" variant="primary" size="sm" className="gap-1.5">
-                    <span>Abrir sala Jitsi</span>
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    rightIcon={<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />}
+                  >
+                    Abrir sala Jitsi
                   </Button>
                 </a>
               </div>

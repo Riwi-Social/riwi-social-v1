@@ -16,13 +16,13 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();
-  const { isLoading, isError, refetch } = useAuthMe();
+  const { isError, refetch } = useAuthMe();
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  if (!user && isLoading) {
+  if (!user && !isError) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-app p-6">
         <RiwiLogo size="md" />
