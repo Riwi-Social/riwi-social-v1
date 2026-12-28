@@ -293,17 +293,14 @@ export function ShowcasePage() {
                 saveSelections.isPending
               }
               isLoading={saveSelections.isPending}
+              leftIcon={<UserCheck className="h-4 w-4" aria-hidden="true" />}
               onClick={() => {
                 void handleSaveSelections();
               }}
-              className="gap-2"
             >
-              <UserCheck className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {saveSelections.isPending
-                  ? copy.savingSelections
-                  : copy.saveSelections}
-              </span>
+              {saveSelections.isPending
+                ? copy.savingSelections
+                : copy.saveSelections}
             </Button>
           </div>
         </div>
@@ -363,7 +360,11 @@ export function ShowcasePage() {
                           href={candidate.githubUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={`GitHub de ${candidate.fullName}`}
+                          aria-label={
+                            lang === 'en'
+                              ? `${candidate.fullName}'s GitHub`
+                              : `GitHub de ${candidate.fullName}`
+                          }
                           className="rounded-xl border border-subtle p-2 text-fg-secondary transition hover:bg-muted hover:text-fg"
                         >
                           <Github className="h-4 w-4" aria-hidden="true" />
@@ -374,7 +375,11 @@ export function ShowcasePage() {
                           href={candidate.linkedinUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={`LinkedIn de ${candidate.fullName}`}
+                          aria-label={
+                            lang === 'en'
+                              ? `${candidate.fullName}'s LinkedIn`
+                              : `LinkedIn de ${candidate.fullName}`
+                          }
                           className="rounded-xl border border-subtle p-2 text-fg-secondary transition hover:bg-muted hover:text-fg"
                         >
                           <Linkedin className="h-4 w-4" aria-hidden="true" />
@@ -494,17 +499,14 @@ export function ShowcasePage() {
                     title={copy.cvFallbackHint}
                     disabled={downloadingId === candidate.id}
                     isLoading={downloadingId === candidate.id}
+                    leftIcon={<Download className="h-4 w-4" aria-hidden="true" />}
                     onClick={() => {
                       void handleDownloadCv(candidate);
                     }}
-                    className="gap-1.5"
                   >
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    <span>
-                      {downloadingId === candidate.id
-                        ? copy.downloadingCv
-                        : copy.downloadCv}
-                    </span>
+                    {downloadingId === candidate.id
+                      ? copy.downloadingCv
+                      : copy.downloadCv}
                   </Button>
 
                   <Button
@@ -512,15 +514,12 @@ export function ShowcasePage() {
                     variant={isSelected ? 'primary' : 'outline'}
                     size="sm"
                     aria-pressed={isSelected}
+                    leftIcon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
                     onClick={() => toggleCandidate(candidate.id)}
-                    className="gap-1.5"
                   >
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    <span>
-                      {isSelected
-                        ? copy.selectedForInterview
-                        : copy.selectForInterview}
-                    </span>
+                    {isSelected
+                      ? copy.selectedForInterview
+                      : copy.selectForInterview}
                   </Button>
                 </div>
               </Card>
