@@ -97,11 +97,10 @@ export function NotificationsPage() {
               size="sm"
               disabled={unreadCount === 0 || markAllRead.isPending}
               isLoading={markAllRead.isPending}
+              leftIcon={<CheckCheck className="h-4 w-4" aria-hidden="true" />}
               onClick={() => markAllRead.mutate()}
-              className="gap-1.5"
             >
-              <CheckCheck className="h-4 w-4" aria-hidden="true" />
-              <span>Marcar todas como leídas</span>
+              Marcar todas como leídas
             </Button>
           </div>
         </div>
@@ -235,11 +234,10 @@ export function NotificationsPage() {
                         variant="ghost"
                         size="sm"
                         disabled={markRead.isPending}
+                        leftIcon={<Check className="h-3.5 w-3.5" aria-hidden="true" />}
                         onClick={() => markRead.mutate(item.id)}
-                        className="gap-1.5"
                       >
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Marcar leída</span>
+                        Marcar leída
                       </Button>
                     ) : null}
 
@@ -248,11 +246,10 @@ export function NotificationsPage() {
                         type="button"
                         variant="secondary"
                         size="sm"
+                        rightIcon={<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />}
                         onClick={() => handleOpenNotification(item)}
-                        className="gap-1"
                       >
-                        <span>Abrir</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        Abrir
                       </Button>
                     ) : null}
                   </div>
