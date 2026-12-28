@@ -4,7 +4,7 @@ type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 interface AvatarProps {
   src?: string | null;
-  name: string;
+  name?: string | null;
   size?: AvatarSize;
   online?: boolean;
   className?: string;
@@ -18,8 +18,8 @@ const SIZE_CLASSES: Record<AvatarSize, string> = {
   xl: 'h-16 w-16 text-lg',
 };
 
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
+function getInitials(name?: string | null): string {
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return '?';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
@@ -43,13 +43,13 @@ export function Avatar({
       {showImage ? (
         <img
           src={src ?? undefined}
-          alt={name}
+          alt={name ?? 'Avatar'}
           onError={() => setHasError(true)}
           className={`rounded-full object-cover ring-1 ring-subtle ${SIZE_CLASSES[size]}`}
         />
       ) : (
         <div
-          aria-label={name}
+          aria-label={name ?? 'Avatar'}
           className={`flex items-center justify-center rounded-full bg-riwi-soft font-semibold text-riwi-primary ring-1 ring-subtle ${SIZE_CLASSES[size]}`}
         >
           {getInitials(name)}
