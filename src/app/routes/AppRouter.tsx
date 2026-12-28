@@ -8,6 +8,7 @@ import { Card } from '@/components/ui';
 import { ChangePasswordPage } from '@/modules/auth/pages/ChangePasswordPage';
 import { UsersPage } from '@/modules/administration/pages/UsersPage';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
+import { MessagesPage } from '@/modules/chat/pages/MessagesPage';
 
 function PlaceholderView({ title, description }: { title: string; description: string }) {
   return (
@@ -79,15 +80,8 @@ export function AppRouter() {
                 />
               }
             />
-            <Route
-              path="/messages"
-              element={
-                <PlaceholderView
-                  title="Mensajes"
-                  description="Chat directo 1 a 1 y canales grupales de proyecto en tiempo real (HU-23)."
-                />
-              }
-            />
+            <Route path="/messages" element={<MessagesPage />} />
+            <Route path="/messages/:conversationId" element={<MessagesPage />} />
             <Route
               path="/notifications"
               element={
