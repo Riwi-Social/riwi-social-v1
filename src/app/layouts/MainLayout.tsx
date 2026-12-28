@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
-  Bell,
   Bookmark,
   Briefcase,
   ChevronDown,
@@ -20,6 +19,7 @@ import {
 } from 'lucide-react';
 import { Avatar, Badge, RiwiLogo, ThemeToggle } from '@/components/ui';
 import { useLogout } from '@/modules/auth/hooks/useAuth';
+import { NotificationsBell } from '@/modules/notifications/components/NotificationsBell';
 import { useAuthStore } from '@/store/auth.store';
 import { useUiStore } from '@/store/ui.store';
 
@@ -214,20 +214,7 @@ export function MainLayout() {
 
             <ThemeToggle />
 
-            <NavLink
-              to="/notifications"
-              aria-label="Notificaciones"
-              title="Notificaciones"
-              className={({ isActive }) =>
-                `rounded-xl p-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-riwi-primary ${
-                  isActive
-                    ? 'bg-riwi-soft text-riwi-primary'
-                    : 'text-fg-secondary hover:bg-muted hover:text-fg'
-                }`
-              }
-            >
-              <Bell className="h-5 w-5" aria-hidden="true" />
-            </NavLink>
+            <NotificationsBell />
 
             {user ? (
               <div ref={profileMenuRef} className="relative">

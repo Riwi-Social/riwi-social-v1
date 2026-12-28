@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { RiwiLogo, ThemeToggle } from '@/components/ui';
 import { useLogout } from '@/modules/auth/hooks/useAuth';
+import { NotificationsBell } from '@/modules/notifications/components/NotificationsBell';
 import { useAuthStore } from '@/store/auth.store';
 
 const ADMIN_ITEMS = [
@@ -37,6 +38,7 @@ export function AdminLayout() {
             </div>
 
             <div className="flex items-center gap-1.5">
+              <NotificationsBell align="left" />
               <ThemeToggle />
               <NavLink
                 to="/"

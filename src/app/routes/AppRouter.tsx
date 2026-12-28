@@ -8,6 +8,7 @@ import { Card } from '@/components/ui';
 import { ChangePasswordPage } from '@/modules/auth/pages/ChangePasswordPage';
 import { UsersPage } from '@/modules/administration/pages/UsersPage';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
+import { NotificationsPage } from '@/modules/notifications/pages/NotificationsPage';
 
 function PlaceholderView({ title, description }: { title: string; description: string }) {
   return (
@@ -88,15 +89,7 @@ export function AppRouter() {
                 />
               }
             />
-            <Route
-              path="/notifications"
-              element={
-                <PlaceholderView
-                  title="Notificaciones"
-                  description="Centro de alertas contextuales en tiempo real (HU-26)."
-                />
-              }
-            />
+            <Route path="/notifications" element={<NotificationsPage />} />
             <Route
               path="/profile"
               element={
