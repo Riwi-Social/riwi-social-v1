@@ -8,6 +8,7 @@ import { Card } from '@/components/ui';
 import { ChangePasswordPage } from '@/modules/auth/pages/ChangePasswordPage';
 import { UsersPage } from '@/modules/administration/pages/UsersPage';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
+import { ProjectMeetingPage } from '@/modules/projects/pages/ProjectMeetingPage';
 
 function PlaceholderView({ title, description }: { title: string; description: string }) {
   return (
@@ -79,6 +80,12 @@ export function AppRouter() {
                 />
               }
             />
+            <Route element={<ProtectedRoute allowedRoles={['CODER', 'TL', 'ADMIN']} />}>
+              <Route
+                path="/projects/:projectId/meeting"
+                element={<ProjectMeetingPage />}
+              />
+            </Route>
             <Route
               path="/messages"
               element={
