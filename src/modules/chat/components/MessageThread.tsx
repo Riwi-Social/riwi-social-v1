@@ -132,9 +132,8 @@ export function MessageThread({
               type="button"
               variant="secondary"
               size="sm"
-              className="gap-1.5"
+              leftIcon={<Video className="h-4 w-4" aria-hidden="true" />}
             >
-              <Video className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Sala Jitsi</span>
             </Button>
           </Link>
@@ -246,9 +245,8 @@ export function MessageThread({
           size="md"
           disabled={!draft.trim()}
           aria-label="Enviar mensaje"
-          className="gap-1.5"
+          leftIcon={<Send className="h-4 w-4" aria-hidden="true" />}
         >
-          <Send className="h-4 w-4" aria-hidden="true" />
           <span className="hidden sm:inline">Enviar</span>
         </Button>
       </form>

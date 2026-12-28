@@ -63,11 +63,10 @@ export function ConversationSidebar({
               ? 'Los egresados solo pueden responder en hilos existentes (RN-12)'
               : 'Iniciar chat 1 a 1'
           }
+          leftIcon={<MessageSquarePlus className="h-4 w-4" aria-hidden="true" />}
           onClick={onOpenNewChat}
-          className="gap-1.5"
         >
-          <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
-          <span>Nuevo</span>
+          Nuevo
         </Button>
       </div>
 
