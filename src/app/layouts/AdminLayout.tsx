@@ -9,10 +9,11 @@ import {
 } from 'lucide-react';
 import { RiwiLogo, ThemeToggle } from '@/components/ui';
 import { useLogout } from '@/modules/auth/hooks/useAuth';
+import { useAuthStore } from '@/store/auth.store';
 
 const ADMIN_ITEMS = [
   { to: '/admin', label: 'Gestión Académica', icon: GraduationCap, end: true },
-  { to: '/admin/users', label: 'Usuarios y CSV', icon: Users },
+  { to: '/admin/users', label: 'Usuarios y CSV', icon: Users, adminOnly: true },
   { to: '/admin/moderation', label: 'Moderación IA', icon: ShieldAlert },
   { to: '/admin/employability', label: 'Talento y Shortlists', icon: Briefcase },
 ];
@@ -22,6 +23,8 @@ const ADMIN_ITEMS = [
  */
 export function AdminLayout() {
   const logout = useLogout();
+  const role = useAuthStore((s) => s.user?.role);
+  const visibleItems = ADMIN_ITEMS.filter((item) => !item.adminOnly || role === 'ADMIN');
 
   return (
     <div className="min-h-dvh bg-app text-fg lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
@@ -49,7 +52,7 @@ export function AdminLayout() {
             aria-label="Navegación administrativa"
             className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0"
           >
-            {ADMIN_ITEMS.map(({ to, label, icon: Icon, end }) => (
+            {visibleItems.map(({ to, label, icon: Icon, end }) => (
               <NavLink
                 key={to}
                 to={to}
