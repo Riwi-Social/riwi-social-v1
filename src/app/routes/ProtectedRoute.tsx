@@ -16,13 +16,15 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();
-  const { isLoading, isError, refetch } = useAuthMe();
+  const { isError, refetch } = useAuthMe();
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  if (!user && isLoading) {
+  // Keep waiting until the user reaches the store: /auth/me can resolve one render before
+  // `useAuthMe` copies it there, and redirecting in that gap breaks reloads and deep links.
+  if (!user && !isError) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-app p-6">
         <RiwiLogo size="md" />
@@ -35,7 +37,7 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
     );
   }
 
-  if (!user && isError) {
+  if (!user) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-app p-6">
         <div className="w-full max-w-md space-y-4">
@@ -52,10 +54,6 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
         </div>
       </div>
     );
-  }
-
-  if (!user) {
-    return <Navigate to="/login" replace />;
   }
 
   if (user.mustChangePassword && location.pathname !== '/change-password') {

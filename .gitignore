@@ -25,3 +25,8 @@ npm-debug.log*
 # Local temporary / starter folders
 _backend-starter/
 Borrador.txt
+
+# Mock server (HU-06): la base persistente local no se versiona
+mock-server/db.json
+!.env.mock
+mock-server/db.json.bak
