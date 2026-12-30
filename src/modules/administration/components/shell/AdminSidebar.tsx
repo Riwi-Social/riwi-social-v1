@@ -11,17 +11,19 @@ import {
 } from 'lucide-react';
 import { RiwiLogo } from '@/components/ui';
 import { useLogout } from '@/modules/auth/hooks/useAuth';
+import { useAuthStore } from '@/store/auth.store';
 
 interface AdminNavItem {
   to: string;
   label: string;
   icon: LucideIcon;
+  adminOnly?: boolean;
 }
 
 /** Only routes that exist today. Sections other than "Gestión Académica" are still placeholders. */
 const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   { to: '/admin/academic', label: 'Gestión Académica', icon: GraduationCap },
-  { to: '/admin/users', label: 'Usuarios y CSV', icon: Users },
+  { to: '/admin/users', label: 'Usuarios y CSV', icon: Users, adminOnly: true },
   { to: '/admin/moderation', label: 'Moderación IA', icon: ShieldAlert },
   { to: '/admin/employability', label: 'Talento y Shortlists', icon: Briefcase },
 ];
@@ -39,6 +41,8 @@ interface AdminSidebarProps {
 /** Administration sidebar: logo, session card, navigation, way back to the feed and logout. */
 export function AdminSidebar({ onNavigate, onClose }: AdminSidebarProps) {
   const logout = useLogout();
+  const role = useAuthStore((s) => s.user?.role);
+  const visibleItems = ADMIN_NAV_ITEMS.filter((item) => !item.adminOnly || role === 'ADMIN');
 
   return (
     <div className="flex h-full flex-col gap-5 p-4">
@@ -69,7 +73,7 @@ export function AdminSidebar({ onNavigate, onClose }: AdminSidebarProps) {
 
       <nav aria-label="Navegación administrativa" className="flex-1">
         <ul className="space-y-1">
-          {ADMIN_NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+          {visibleItems.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <NavLink
                 to={to}

@@ -45,11 +45,20 @@ export function useLogin() {
 
   return useMutation({
     mutationFn: (payload: LoginPayload) => authService.login(payload),
-    onSuccess: ({ accessToken, user }) => {
-      setSession(accessToken, user);
-      queryClient.setQueryData(AUTH_QUERY_KEYS.me, user);
+    onSuccess: ({ accessToken, mustChangePassword, user }) => {
+      const resolvedMustChangePassword =
+        user.mustChangePassword ?? mustChangePassword ?? false;
+      const normalizedUser = {
+        ...user,
+        fullName: user.fullName || user.email,
+        avatarUrl: user.avatarUrl ?? null,
+        mustChangePassword: resolvedMustChangePassword,
+      };
 
-      if (user.mustChangePassword) {
+      setSession(accessToken, normalizedUser);
+      queryClient.setQueryData(AUTH_QUERY_KEYS.me, normalizedUser);
+
+      if (resolvedMustChangePassword) {
         navigate('/change-password', { replace: true });
         return;
       }
